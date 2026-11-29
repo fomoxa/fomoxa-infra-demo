@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generator": "fomoxac 0.2.3",
-  "schema_fingerprint": "sha256:ab3dfc35e86010b624cfaf022b6677c457ca0e1db1c633355717133183c2e617",
+  "schema_fingerprint": "sha256:9999a1cbc61514e0854ec3f6b87c1d9183cf458778d922c6d09ee1968b7b9471",
   "sha256_of": "each file with its `// generated-at:` line emptied, so an unchanged schema keeps an unchanged digest",
   "sources": {
     "Assets/Network/Generated/StateModels/MoveInput.cs": {
@@ -628,6 +628,20 @@
         }
       ]
     },
+    "FomoxaSystemModels/ObjectFrame.cs": {
+      "models": [
+        "ObjectFrame"
+      ],
+      "outputs": [
+        {
+          "path": "Assets/Network/Generated/ObjectFrameNetCodec.cs",
+          "model": "ObjectFrame",
+          "codec": "net",
+          "fingerprint": "sha256:8d9b85b3f4cc9f7cf2df545bd3e8feaf40267221f3086fc63fde1cbcf3003314",
+          "sha256": "15783111caeab5228e3ad139cbd187812dcbbd3c35e5e11be6dabf274737c3ae"
+        }
+      ]
+    },
     "FomoxaSystemModels/ObjectOwnerChange.cs": {
       "models": [
         "ObjectOwnerChange"
@@ -991,8 +1005,8 @@
           "path": "Assets/Network/Generated/TransformFrameNetCodec.cs",
           "model": "TransformFrame",
           "codec": "net",
-          "fingerprint": "sha256:ad0672be554870461817388ab96a10718381f1b2d19d00fbd460fb9415906bf8",
-          "sha256": "57a66d499abf9d3e1b1290ab5de5707bd3842022b88469411f8082e35fcd37b5"
+          "fingerprint": "sha256:690ba202ea6d1d31962c80c385c90b15f253d6bf94121a806304145dcc1acc52",
+          "sha256": "b19f80669df951e42bcf33a53682f5c64db96a865238a04ea960d1732ae861d9"
         }
       ]
     },
@@ -1020,12 +1034,12 @@
     {
       "path": "Assets/Network/Generated/Handshake.cs",
       "kind": "handshake",
-      "sha256": "966694d9807ff330e13c47b94ec707e02458321b63f3193339d4159472f5383f"
+      "sha256": "12a76d268d16166334564f886b55e9c57d31a39fdbc406b576334e5783d6c499"
     },
     {
       "path": "Assets/Network/Generated/NetSchema.cs",
       "kind": "net_schema",
-      "sha256": "9079f58d08c42bd807cd36c905eda92c0562e79a6fc2392261fd6bb877644016"
+      "sha256": "3115200f90aee87ff69dddc398225ee14e7ff3a06674386858f2b3203f701d22"
     }
   ]
 }

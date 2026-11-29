@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generator": "fomoxac 0.2.3",
-  "fingerprint": "sha256:ab3dfc35e86010b624cfaf022b6677c457ca0e1db1c633355717133183c2e617",
-  "fingerprint_u64": "0xAB3DFC35E86010B6",
+  "fingerprint": "sha256:9999a1cbc61514e0854ec3f6b87c1d9183cf458778d922c6d09ee1968b7b9471",
+  "fingerprint_u64": "0x9999A1CBC61514E0",
   "models": {
     "ActionResult": {
       "source": "Assets/Network/Models/Backend/Social.cs",
@@ -1884,6 +1884,67 @@
             {
               "name": "ObjectId",
               "type": "u32"
+            }
+          ]
+        }
+      }
+    },
+    "ObjectFrame": {
+      "source": "FomoxaSystemModels/ObjectFrame.cs",
+      "fingerprint": "sha256:f498285d58bc15d25745823bc8c0b0c9fa6964495482c326117687148c06910b",
+      "codecs": [
+        "net"
+      ],
+      "fields": [
+        {
+          "name": "MessageId",
+          "type": "u32",
+          "codecs": [
+            "net"
+          ]
+        },
+        {
+          "name": "BodyLength",
+          "type": "u16",
+          "codecs": [
+            "net"
+          ]
+        },
+        {
+          "name": "Data",
+          "type": "bytes",
+          "codecs": [
+            "net"
+          ]
+        }
+      ],
+      "messages": {
+        "net": {
+          "id": "0x29324C71",
+          "fingerprint": "sha256:8d9b85b3f4cc9f7cf2df545bd3e8feaf40267221f3086fc63fde1cbcf3003314",
+          "fingerprint_u64": "0x8D9B85B3F4CC9F7C",
+          "prefixes": [
+            "sha256:d51ff38aef99d89e72a93e000dac762aa79ffc12d8d2b61f37950be6306a29a0",
+            "sha256:e137536ca1aee6b58a54a82c3bc5c86d7dae63b72a277d76d092e07785382d63",
+            "sha256:8d9b85b3f4cc9f7cf2df545bd3e8feaf40267221f3086fc63fde1cbcf3003314"
+          ],
+          "prefixes_u64": [
+            "0xD51FF38AEF99D89E",
+            "0xE137536CA1AEE6B5",
+            "0x8D9B85B3F4CC9F7C"
+          ],
+          "fields": [
+            {
+              "name": "MessageId",
+              "type": "u32"
+            },
+            {
+              "name": "BodyLength",
+              "type": "u16"
+            },
+            {
+              "name": "Data",
+              "type": "bytes"
             }
           ]
         }
@@ -5879,7 +5940,7 @@
     },
     "TransformFrame": {
       "source": "FomoxaSystemModels/TransformFrame.cs",
-      "fingerprint": "sha256:a966a83d3af6146b93ad3d2592e756ddc1155dab4f4d75a8361c51afce149263",
+      "fingerprint": "sha256:20bd0e668cf4b111a4c1a6d5d150f8275a01f08496bb326b63339cbc6199009e",
       "codecs": [
         "net"
       ],
@@ -5892,7 +5953,7 @@
           ]
         },
         {
-          "name": "Data",
+          "name": "Items",
           "type": "bytes",
           "codecs": [
             "net"
@@ -5902,15 +5963,15 @@
       "messages": {
         "net": {
           "id": "0x5FB0B873",
-          "fingerprint": "sha256:ad0672be554870461817388ab96a10718381f1b2d19d00fbd460fb9415906bf8",
-          "fingerprint_u64": "0xAD0672BE55487046",
+          "fingerprint": "sha256:690ba202ea6d1d31962c80c385c90b15f253d6bf94121a806304145dcc1acc52",
+          "fingerprint_u64": "0x690BA202EA6D1D31",
           "prefixes": [
             "sha256:6a87d5501cae4ae8f7269eee3ef6321fe38f008524f4ebdc4301d13b9af59e96",
-            "sha256:ad0672be554870461817388ab96a10718381f1b2d19d00fbd460fb9415906bf8"
+            "sha256:690ba202ea6d1d31962c80c385c90b15f253d6bf94121a806304145dcc1acc52"
           ],
           "prefixes_u64": [
             "0x6A87D5501CAE4AE8",
-            "0xAD0672BE55487046"
+            "0x690BA202EA6D1D31"
           ],
           "fields": [
             {
@@ -5918,7 +5979,7 @@
               "type": "u32"
             },
             {
-              "name": "Data",
+              "name": "Items",
               "type": "bytes"
             }
           ]

@@ -13,7 +13,7 @@ namespace Fomoxa.Networking
 {
     public sealed class NetworkRuntime
     {
-        public const string Version = "0.6.0";
+        public const string Version = "0.7.0";
 
         private readonly FomoxaRegistry registry;
         private readonly NetworkLog log;
@@ -83,7 +83,10 @@ namespace Fomoxa.Networking
                 fragmentPartCodec,
                 closeCodec,
                 transferCodec,
-                registry.Channels);
+                registry.Channels)
+            {
+                Objects = new ObjectFraming(RequireCodec<ObjectFrame>(), stateProtocol.DeltaCodec.MessageId),
+            };
             var sessionConfig = new SessionConfig
             {
                 HandshakeTimeout = settings.HandshakeTimeout,
