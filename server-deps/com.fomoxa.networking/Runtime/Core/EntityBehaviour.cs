@@ -224,6 +224,16 @@ namespace Fomoxa.Networking
             BehaviourIndex = behaviourIndex;
         }
 
+        internal void ResetPrediction()
+        {
+            ReconcileCount = 0;
+            if (InputSlot != null)
+            {
+                InputSlot.ClearHistory();
+                InputSlot.Predicting = false;
+            }
+        }
+
         internal void Register(RpcMessageIds rpcIds, MessageChannels channels, StateProtocol stateProtocol, InputRules inputRules)
         {
             if (registered)
@@ -235,7 +245,9 @@ namespace Fomoxa.Networking
             var rpcs = new NetworkRpcs(this, rpcIds);
             OnRegisterGeneratedRpcs(rpcs);
             OnRegisterRpcs(rpcs);
-            OnRegisterState(new NetworkState(this, channels, stateProtocol));
+            var state = new NetworkState(this, channels, stateProtocol);
+            OnRegisterState(state);
+            state.Registered = true;
             OnRegisterInput(new NetworkInput(this, inputRules));
         }
 

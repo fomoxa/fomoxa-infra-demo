@@ -109,9 +109,17 @@ namespace Fomoxa.Networking
 
         public event Action<TransferringArgs> OnTransferring;
 
+        public event Action<ulong> OnLocalPeerAssigned
+        {
+            add => Objects.OnLocalPeerAssigned += value;
+            remove => Objects.OnLocalPeerAssigned -= value;
+        }
+
         public MessageDispatcher Dispatcher { get; }
 
         public ConnectionState State => session.State;
+
+        public ulong LocalPeerId => Objects.LocalPeerId;
 
         public bool IsReplaying => Prediction.IsReplaying;
 
@@ -263,6 +271,8 @@ namespace Fomoxa.Networking
         internal void EndProxies() => Prediction.EndProxies();
 
         internal void SyncOwnerTransforms() => Entities.SyncOwnerTransforms();
+
+        internal void SyncOwnerStates() => Entities.SyncOwnerStates();
 
         internal void Predict(uint predictionTick) => Prediction.Predict(predictionTick, timeManager.ClockSynced, (float)timeManager.TickDelta);
 

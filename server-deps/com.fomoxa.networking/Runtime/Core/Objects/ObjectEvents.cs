@@ -66,7 +66,20 @@ namespace Fomoxa.Networking.Objects
         }
 
         public SpawnedObject(uint objectId, uint prefabId, ulong sceneObjectId, uint prefabFingerprint, ulong ownerId, Vector3 position, Quaternion rotation, Vector3 scale, IReadOnlyList<ReadOnlyMemory<byte>> states, NetworkScene scene, IReadOnlyList<ReadOnlyMemory<byte>> collections)
+            : this(objectId, prefabId, sceneObjectId, prefabFingerprint, ownerId, position, rotation, scale, states, scene, collections, 0)
         {
+        }
+
+        public SpawnedObject(uint objectId, uint prefabId, ulong sceneObjectId, uint prefabFingerprint, ulong ownerId, Vector3 position, Quaternion rotation, Vector3 scale, IReadOnlyList<ReadOnlyMemory<byte>> states, NetworkScene scene, IReadOnlyList<ReadOnlyMemory<byte>> collections, uint parentId)
+            : this(objectId, prefabId, sceneObjectId, prefabFingerprint, ownerId, position, rotation, scale, states, scene, collections, parentId, false, 0)
+        {
+        }
+
+        public SpawnedObject(uint objectId, uint prefabId, ulong sceneObjectId, uint prefabFingerprint, ulong ownerId, Vector3 position, Quaternion rotation, Vector3 scale, IReadOnlyList<ReadOnlyMemory<byte>> states, NetworkScene scene, IReadOnlyList<ReadOnlyMemory<byte>> collections, uint parentId, bool isNested, ushort nestedIndex)
+        {
+            ParentId = parentId;
+            IsNested = isNested;
+            NestedIndex = nestedIndex;
             Collections = collections ?? Array.Empty<ReadOnlyMemory<byte>>();
             Scene = scene;
             ObjectId = objectId;
@@ -101,6 +114,12 @@ namespace Fomoxa.Networking.Objects
         public IReadOnlyList<ReadOnlyMemory<byte>> Collections { get; }
 
         public NetworkScene Scene { get; }
+
+        public uint ParentId { get; }
+
+        public bool IsNested { get; }
+
+        public ushort NestedIndex { get; }
     }
 
     public interface IObjectSpawner
@@ -141,6 +160,25 @@ namespace Fomoxa.Networking.Objects
         public NetworkScene PreviousScene { get; }
 
         public NetworkScene Scene { get; }
+
+        public uint Tick { get; }
+    }
+
+    public readonly struct ObjectParentChangedArgs
+    {
+        public ObjectParentChangedArgs(uint objectId, uint previousParentId, uint parentId, uint tick)
+        {
+            ObjectId = objectId;
+            PreviousParentId = previousParentId;
+            ParentId = parentId;
+            Tick = tick;
+        }
+
+        public uint ObjectId { get; }
+
+        public uint PreviousParentId { get; }
+
+        public uint ParentId { get; }
 
         public uint Tick { get; }
     }

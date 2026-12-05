@@ -6,11 +6,15 @@ namespace Fomoxa.Networking.Objects
 
         INetworkEntity Create(in SpawnedObject spawned);
 
-        SpawnResult PlaceSceneObject(in SpawnedObject spawned, out INetworkEntity entity);
+        SpawnResult PlaceSceneObject(in SpawnedObject spawned, INetworkEntity parent, out INetworkEntity entity);
+
+        SpawnResult PlaceNested(in SpawnedObject spawned, INetworkEntity parent, out INetworkEntity entity);
 
         void End(INetworkEntity entity);
 
         void MoveToScene(INetworkEntity entity, NetworkScene scene);
+
+        void SetParent(INetworkEntity entity, INetworkEntity parent);
 
         void HideOnHost(INetworkEntity entity);
 

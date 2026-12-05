@@ -56,6 +56,9 @@ namespace Fomoxa.Networking.Objects
         private TransformSettle ownerSettle = new TransformSettle();
         private readonly List<OwnerStream> ownerStreams = new List<OwnerStream>();
         private readonly List<OwnerStream> pendingAuthority = new List<OwnerStream>();
+        private readonly List<OwnerState> pendingStateAuthority = new List<OwnerState>();
+        private readonly AnimatorAuthority animatorAuthority = new AnimatorAuthority();
+        private StateDelta ownerStateDelta = new StateDelta();
         private readonly List<PhysicsBody> collectedBodies = new List<PhysicsBody>();
         private readonly List<PhysicsBody2D> collectedBodies2D = new List<PhysicsBody2D>();
         private int anchorGeneration = 1;
@@ -90,10 +93,13 @@ namespace Fomoxa.Networking.Objects
             this.backend = backend;
             this.log = log;
             Representations = new RepresentationTable(spawned);
+            RewindHistory = new ServerRewind(session, objects, spawned);
             Observers = new ObserverContext(this);
             Groups = new ObserverGroups(this);
             dispatcher.RegisterObject(stateProtocol.ResyncCodec.MessageId, Resync);
             dispatcher.RegisterObject(stateProtocol.Collections.ResyncCodec.MessageId, ResyncCollection);
+            dispatcher.RegisterObject(stateProtocol.AnimatorCodec.MessageId, ReceiveOwnerState);
+            dispatcher.RegisterObject(stateProtocol.DeltaCodec.MessageId, ReceiveOwnerStateDelta);
             transformFrames = new TransformFrames(transformProtocol.FrameCodec, session.FrameBudgetOf, SendFrame);
             dispatcher.Register(transformProtocol.FrameCodec.MessageId, ReceiveOwnerFrame);
             dispatcher.RegisterObject(transformProtocol.SettleCodec.MessageId, ReceiveOwnerSettle);
@@ -116,6 +122,8 @@ namespace Fomoxa.Networking.Objects
         public object Owner { get; }
 
         public ServerObjects Objects { get; }
+
+        public ServerRewind RewindHistory { get; }
 
         public ServerInputs Inputs { get; }
 
@@ -156,7 +164,7 @@ namespace Fomoxa.Networking.Objects
                 }
             }
 
-            foreach (INetworkEntity sceneObject in found)
+            foreach (INetworkEntity sceneObject in ParentsFirst(found))
             {
                 if (sceneObject.Record != null || !sceneObjects.Contains(sceneObject))
                 {
@@ -193,7 +201,19 @@ namespace Fomoxa.Networking.Objects
 
             backend.ValidateSpawn(entity);
             bool isSceneObject = sceneObjects.Contains(entity);
-            uint fingerprint = backend.FingerprintOf(entity, isSceneObject);
+            INetworkEntity nestedParent = backend.NestedParentOf(entity, out ushort nestedIndex);
+            EntityRecord parentRecord = null;
+            if (nestedParent != null)
+            {
+                parentRecord = nestedParent.Record;
+                if (parentRecord == null || parentRecord.Server != this)
+                {
+                    throw new ArgumentException($"{backend.NameOf(entity)} is nested under {backend.NameOf(nestedParent)}, which is not spawned on this server; spawn the parent first", nameof(entity));
+                }
+            }
+
+            bool isNested = nestedParent != null && !isSceneObject;
+            uint fingerprint = isNested ? 0 : backend.FingerprintOf(entity, isSceneObject);
             backend.PrepareSpawn(entity);
             var record = new EntityRecord(entity, fingerprint);
             IReadOnlyList<EntityBehaviour> behaviours = entity.EntityBehaviours;
@@ -231,20 +251,31 @@ namespace Fomoxa.Networking.Objects
             Spawning = record;
             try
             {
-                objectId = isSceneObject
-                    ? Objects.SpawnScene(entity.SceneObjectId, ownerId, scene)
-                    : Objects.Spawn(entity.PrefabId, ownerId, scene);
+                if (isSceneObject)
+                {
+                    objectId = Objects.SpawnScene(entity.SceneObjectId, ownerId, scene, parentRecord?.ObjectId ?? 0);
+                }
+                else if (isNested)
+                {
+                    objectId = Objects.SpawnNested(parentRecord.ObjectId, nestedIndex, ownerId);
+                }
+                else
+                {
+                    objectId = Objects.Spawn(entity.PrefabId, ownerId, scene);
+                }
             }
             finally
             {
                 Spawning = null;
             }
 
-            if (isSceneObject)
+            if (isSceneObject || nestedParent != null)
             {
                 backend.Activate(entity);
             }
 
+            record.ServerParent = parentRecord;
+            record.Nested = nestedParent != null;
             record.ObjectId = objectId;
             record.Server = this;
             entity.Bind(record);
@@ -265,6 +296,7 @@ namespace Fomoxa.Networking.Objects
             if (ownerId != 0)
             {
                 StartOwnerStreams(record);
+                StartOwnerStates(record, ownerId);
             }
 
             if (record.HasInput)
@@ -288,6 +320,41 @@ namespace Fomoxa.Networking.Objects
                     RebuildForFirstAnchor(ownerId);
                 }
             }
+
+            var nested = new List<INetworkEntity>();
+            backend.CollectNestedToSpawn(entity, nested);
+            foreach (INetworkEntity child in nested)
+            {
+                if (child.Record == null)
+                {
+                    Spawn(child, ownerId);
+                }
+            }
+        }
+
+        private List<INetworkEntity> ParentsFirst(IReadOnlyList<INetworkEntity> found)
+        {
+            var depths = new List<(int Depth, int Index)>(found.Count);
+            for (int index = 0; index < found.Count; index++)
+            {
+                int depth = 0;
+                INetworkEntity current = found[index];
+                while (depth <= found.Count && (current = backend.NestedParentOf(current, out ushort _)) != null)
+                {
+                    depth++;
+                }
+
+                depths.Add((depth, index));
+            }
+
+            depths.Sort((first, second) => first.Depth != second.Depth ? first.Depth.CompareTo(second.Depth) : first.Index.CompareTo(second.Index));
+            var ordered = new List<INetworkEntity>(found.Count);
+            foreach ((int _, int index) in depths)
+            {
+                ordered.Add(found[index]);
+            }
+
+            return ordered;
         }
 
         public bool Despawn(INetworkEntity entity)
@@ -297,12 +364,12 @@ namespace Fomoxa.Networking.Objects
                 throw new ArgumentNullException(nameof(entity));
             }
 
-            return Unspawn(entity.Record, true);
+            return Unspawn(entity.Record, true, true);
         }
 
         public void DespawnDestroyed(INetworkEntity entity)
         {
-            Unspawn(entity.Record, false);
+            Unspawn(entity.Record, false, true);
             sceneObjects.Remove(entity);
         }
 
@@ -352,11 +419,17 @@ namespace Fomoxa.Networking.Objects
                 return true;
             }
 
-            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
-            ReleaseHeldBodies(behaviours);
+            var tree = new List<EntityRecord>();
+            AddTree(record, tree);
+            heldSlots.Clear();
+            foreach (EntityRecord member in tree)
+            {
+                ReleaseHeldBodies(member.Representation.EntityBehaviours);
+            }
+
             try
             {
-                backend.MoveToScene(entity, scene);
+                MoveTree(tree, scene);
                 anchorGeneration++;
                 try
                 {
@@ -364,7 +437,7 @@ namespace Fomoxa.Networking.Objects
                 }
                 catch
                 {
-                    backend.MoveToScene(entity, previousScene);
+                    MoveTree(tree, previousScene);
                     throw;
                 }
             }
@@ -373,17 +446,103 @@ namespace Fomoxa.Networking.Objects
                 HoldReleasedBodies();
             }
 
-            foreach (EntityBehaviour behaviour in behaviours)
+            foreach (EntityRecord member in tree)
             {
-                behaviour.OnSceneChangedServer(previousScene, scene);
+                foreach (EntityBehaviour behaviour in member.Representation.EntityBehaviours)
+                {
+                    behaviour.OnSceneChangedServer(previousScene, scene);
+                }
             }
 
             return true;
         }
 
+        public bool SetParent(INetworkEntity entity, INetworkEntity parent, bool worldPositionStays)
+        {
+            if (entity == null)
+            {
+                throw new ArgumentNullException(nameof(entity));
+            }
+
+            EntityRecord record = entity.Record;
+            if (record == null || record.Server != this)
+            {
+                return false;
+            }
+
+            uint parentId = 0;
+            EntityRecord parentRecord = null;
+            if (parent != null)
+            {
+                parentRecord = parent.Record;
+                if (parentRecord == null || parentRecord.Server != this)
+                {
+                    throw new ArgumentException($"{backend.NameOf(parent)} is not spawned on this server", nameof(parent));
+                }
+
+                parentId = parentRecord.ObjectId;
+            }
+
+            if (!Objects.CanSetParent(record.ObjectId, parentId, out uint previousParentId))
+            {
+                return false;
+            }
+
+            if (previousParentId == parentId)
+            {
+                return true;
+            }
+
+            if (parentId != 0 && backend.HasDynamicBody(entity))
+            {
+                throw new InvalidOperationException($"{backend.NameOf(entity)} has a dynamic body; make its bodies kinematic before giving it a parent");
+            }
+
+            INetworkEntity previousParent = previousParentId != 0 && spawned.TryGetValue(previousParentId, out EntityRecord previousRecord) ? previousRecord.Representation : null;
+            backend.SetParent(entity, parent, worldPositionStays);
+            anchorGeneration++;
+            try
+            {
+                Objects.SetParent(record.ObjectId, parentId, sentReconcileTick + 1);
+            }
+            catch
+            {
+                backend.SetParent(entity, previousParent, worldPositionStays);
+                throw;
+            }
+
+            record.ServerParent = parentRecord;
+
+            foreach (EntityBehaviour behaviour in entity.EntityBehaviours)
+            {
+                behaviour.TransformSlot?.Sync.Teleport();
+            }
+
+            return true;
+        }
+
+        private void AddTree(EntityRecord record, List<EntityRecord> tree)
+        {
+            tree.Add(record);
+            foreach (uint childId in Objects.ChildrenOf(record.ObjectId))
+            {
+                if (spawned.TryGetValue(childId, out EntityRecord child))
+                {
+                    AddTree(child, tree);
+                }
+            }
+        }
+
+        private void MoveTree(List<EntityRecord> tree, NetworkScene scene)
+        {
+            foreach (EntityRecord member in tree)
+            {
+                backend.MoveToScene(member.Representation, scene);
+            }
+        }
+
         private void ReleaseHeldBodies(IReadOnlyList<EntityBehaviour> behaviours)
         {
-            heldSlots.Clear();
             foreach (EntityBehaviour behaviour in behaviours)
             {
                 TransformSlot slot = behaviour.TransformSlot;
@@ -528,6 +687,12 @@ namespace Fomoxa.Networking.Objects
                         QueueAuthority(enteredRecord, slot);
                     }
 
+                    StateSlot state = enteredBehaviours[index].StateSlot;
+                    if (state != null && ownerEntered && state.OwnerDriven)
+                    {
+                        QueueStateAuthority(enteredRecord, state, (byte)index);
+                    }
+
                     if (slot != null && slot.Sync.SettlePending)
                     {
                         slot.Sync.SettleToOwner |= ownerEntered;
@@ -580,6 +745,7 @@ namespace Fomoxa.Networking.Objects
             syncingTransforms.Clear();
             transformFrames.Flush();
             SendPendingAuthority();
+            SendPendingStateAuthority();
         }
 
         public IPhysicsMotion Motion { get; set; }
@@ -819,7 +985,7 @@ namespace Fomoxa.Networking.Objects
                 return;
             }
 
-            behaviour.PrepareState();
+            Prepare(behaviour);
             if (slot.MatchesSent())
             {
                 slot.UnmarkedSince = null;
@@ -890,7 +1056,7 @@ namespace Fomoxa.Networking.Objects
                 return;
             }
 
-            behaviour.PrepareState();
+            Prepare(behaviour);
             if (!slot.Capture())
             {
                 return;
@@ -909,7 +1075,15 @@ namespace Fomoxa.Networking.Objects
                 }
             }
 
-            Objects.SendToObservers(messageId, record.ObjectId, index, body);
+            Objects.SendToObservers(messageId, record.ObjectId, index, body, slot.OwnerDriven ? slot.DrivenBy : 0);
+        }
+
+        private static void Prepare(EntityBehaviour behaviour)
+        {
+            if (behaviour.StateSlot == null || !behaviour.StateSlot.OwnerDriven)
+            {
+                behaviour.PrepareState();
+            }
         }
 
         private void SyncCollections(EntityRecord record, EntityBehaviour behaviour, byte index)
@@ -1024,12 +1198,20 @@ namespace Fomoxa.Networking.Objects
             reconciling.Clear();
         }
 
-        private bool Unspawn(EntityRecord record, bool destroy)
+        private bool Unspawn(EntityRecord record, bool destroy, bool alone)
         {
-            if (record == null || record.Server != this || !spawned.Remove(record.ObjectId))
+            if (record == null || record.Server != this || !spawned.ContainsKey(record.ObjectId))
             {
                 return false;
             }
+
+            UnspawnChildren(record.ObjectId, destroy);
+            if (!spawned.Remove(record.ObjectId))
+            {
+                return false;
+            }
+
+            record.ServerParent = null;
 
             uint objectId = record.ObjectId;
             INetworkEntity entity = record.Representation;
@@ -1060,6 +1242,7 @@ namespace Fomoxa.Networking.Objects
 
             RemoveOwned(Objects.TryGet(objectId, out ObjectRow row) ? row.OwnerId : 0, record);
             EndOwnerStreams(record);
+            EndOwnerStates(record);
             try
             {
                 OnUnspawning?.Invoke(record);
@@ -1077,7 +1260,11 @@ namespace Fomoxa.Networking.Objects
 
                 record.Server = null;
                 entity.Unbind(record);
-                if (destroy)
+                if (destroy && record.Nested)
+                {
+                    backend.EndNested(entity, alone);
+                }
+                else if (destroy)
                 {
                     backend.End(entity, sceneObjects.Contains(entity));
                 }
@@ -1086,13 +1273,89 @@ namespace Fomoxa.Networking.Objects
             return true;
         }
 
+        private List<EntityRecord> LeafFirst()
+        {
+            var children = new Dictionary<EntityRecord, List<EntityRecord>>();
+            foreach (EntityRecord record in spawnOrder)
+            {
+                EntityRecord parent = record.ServerParent;
+                if (parent == null)
+                {
+                    continue;
+                }
+
+                if (!children.TryGetValue(parent, out List<EntityRecord> found))
+                {
+                    found = new List<EntityRecord>();
+                    children.Add(parent, found);
+                }
+
+                found.Add(record);
+            }
+
+            var order = new List<EntityRecord>(spawnOrder.Count);
+            var placed = new HashSet<EntityRecord>();
+            for (LinkedListNode<EntityRecord> node = spawnOrder.Last; node != null; node = node.Previous)
+            {
+                AddLeafFirst(node.Value, children, order, placed);
+            }
+
+            return order;
+        }
+
+        private static void AddLeafFirst(EntityRecord record, Dictionary<EntityRecord, List<EntityRecord>> children, List<EntityRecord> order, HashSet<EntityRecord> placed)
+        {
+            if (placed.Contains(record))
+            {
+                return;
+            }
+
+            if (children.TryGetValue(record, out List<EntityRecord> found))
+            {
+                for (int index = found.Count - 1; index >= 0; index--)
+                {
+                    AddLeafFirst(found[index], children, order, placed);
+                }
+            }
+
+            placed.Add(record);
+            order.Add(record);
+        }
+
+        private void UnspawnChildren(uint objectId, bool destroy)
+        {
+            IReadOnlyList<uint> children = Objects.ChildrenOf(objectId);
+            if (children.Count == 0)
+            {
+                return;
+            }
+
+            var copy = new List<uint>(children);
+            for (int index = copy.Count - 1; index >= 0; index--)
+            {
+                if (!spawned.TryGetValue(copy[index], out EntityRecord child))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Unspawn(child, destroy, false);
+                }
+                catch (Exception exception)
+                {
+                    log.Exception(exception);
+                }
+            }
+        }
+
         private void CaptureStates(IReadOnlyList<EntityBehaviour> behaviours, bool everySlot)
         {
             foreach (EntityBehaviour behaviour in behaviours)
             {
                 if (behaviour.StateSlot != null && (everySlot || behaviour.StateSlot.NeedsCapture))
                 {
-                    behaviour.PrepareState();
+                    Prepare(behaviour);
                     behaviour.StateSlot.Capture();
                 }
             }
@@ -1288,7 +1551,7 @@ namespace Fomoxa.Networking.Objects
 
             try
             {
-                Unspawn(record, true);
+                Unspawn(record, true, true);
             }
             catch (Exception exception)
             {
@@ -1306,6 +1569,7 @@ namespace Fomoxa.Networking.Objects
             RemoveOwned(args.PreviousOwnerId, record);
             AddOwned(args.OwnerId, record);
             MoveOwnerStreams(record, args.OwnerId);
+            MoveOwnerStates(record, args.PreviousOwnerId, args.OwnerId);
             bool ownerLeft = args.PreviousOwnerId != 0 && session.PeerState(args.PreviousOwnerId) != ConnectionState.Started;
             try
             {
@@ -1327,11 +1591,23 @@ namespace Fomoxa.Networking.Objects
                 return;
             }
 
+            foreach (EntityRecord record in LeafFirst())
+            {
+                try
+                {
+                    Unspawn(record, true, false);
+                }
+                catch (Exception exception)
+                {
+                    log.Exception(exception);
+                }
+            }
+
             while (spawnOrder.Last != null)
             {
                 try
                 {
-                    Unspawn(spawnOrder.Last.Value, true);
+                    Unspawn(spawnOrder.Last.Value, true, false);
                 }
                 catch (Exception exception)
                 {
@@ -1344,6 +1620,7 @@ namespace Fomoxa.Networking.Objects
             anchors.Clear();
             Groups.Clear();
             queuedStates.Clear();
+            pendingStateAuthority.Clear();
         }
 
         private void ForgetLeavingPeer(ConnectionStateArgs args)
@@ -1843,6 +2120,224 @@ namespace Fomoxa.Networking.Objects
             sync.KinematicKinds2D.Clear();
         }
 
+        internal void SetStateOwnerAuthority(EntityRecord record, StateSlot slot, bool value)
+        {
+            slot.OwnerAuthority = value;
+            byte index = StateIndexOf(record, slot);
+            ulong ownerId = Objects.TryGet(record.ObjectId, out ObjectRow row) ? row.OwnerId : 0;
+            if (value)
+            {
+                StartOwnerState(record, slot, index, ownerId);
+            }
+            else if (slot.OwnerDriven)
+            {
+                StopOwnerState(record, slot, index, slot.DrivenBy);
+            }
+        }
+
+        private void StartOwnerStates(EntityRecord record, ulong ownerId)
+        {
+            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
+            for (int index = 0; index < behaviours.Count; index++)
+            {
+                StateSlot slot = behaviours[index].StateSlot;
+                if (slot != null && slot.OwnerAuthority)
+                {
+                    StartOwnerState(record, slot, (byte)index, ownerId);
+                }
+            }
+        }
+
+        private void StartOwnerState(EntityRecord record, StateSlot slot, byte index, ulong ownerId)
+        {
+            if (ownerId == 0 || session.IsLocalPeer(ownerId))
+            {
+                return;
+            }
+
+            slot.OwnerDriven = true;
+            slot.DrivenBy = ownerId;
+            QueueStateAuthority(record, slot, index);
+        }
+
+        private void StopOwnerState(EntityRecord record, StateSlot slot, byte index, ulong previousOwnerId)
+        {
+            slot.OwnerDriven = false;
+            slot.DrivenBy = 0;
+            slot.AwaitingFull = false;
+            if (previousOwnerId == 0
+                || session.PeerState(previousOwnerId) != ConnectionState.Started
+                || !Objects.IsObserver(record.ObjectId, previousOwnerId))
+            {
+                return;
+            }
+
+            SendStateAuthority(previousOwnerId, record.ObjectId, index, false);
+            session.SendToObject(previousOwnerId, slot.MessageId, record.ObjectId, index, slot.Sent.Span);
+        }
+
+        private static void EndOwnerStates(EntityRecord record)
+        {
+            foreach (EntityBehaviour behaviour in record.Representation.EntityBehaviours)
+            {
+                StateSlot slot = behaviour.StateSlot;
+                if (slot != null)
+                {
+                    slot.OwnerDriven = false;
+                    slot.DrivenBy = 0;
+                    slot.AwaitingFull = false;
+                    slot.AuthorityPending = false;
+                }
+            }
+        }
+
+        private void MoveOwnerStates(EntityRecord record, ulong previousOwnerId, ulong ownerId)
+        {
+            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
+            for (int index = 0; index < behaviours.Count; index++)
+            {
+                StateSlot slot = behaviours[index].StateSlot;
+                if (slot == null || !slot.OwnerAuthority)
+                {
+                    continue;
+                }
+
+                if (slot.OwnerDriven)
+                {
+                    StopOwnerState(record, slot, (byte)index, previousOwnerId);
+                }
+
+                StartOwnerState(record, slot, (byte)index, ownerId);
+            }
+        }
+
+        private void QueueStateAuthority(EntityRecord record, StateSlot slot, byte index)
+        {
+            if (slot.AuthorityPending)
+            {
+                return;
+            }
+
+            slot.AuthorityPending = true;
+            pendingStateAuthority.Add(new OwnerState(record, slot, index));
+        }
+
+        private void SendPendingStateAuthority()
+        {
+            foreach (OwnerState pending in pendingStateAuthority)
+            {
+                StateSlot slot = pending.Slot;
+                if (!slot.AuthorityPending)
+                {
+                    continue;
+                }
+
+                slot.AuthorityPending = false;
+                EntityRecord record = pending.Record;
+                if (record.Server != this
+                    || !slot.OwnerDriven
+                    || !Objects.IsObserver(record.ObjectId, slot.DrivenBy))
+                {
+                    continue;
+                }
+
+                slot.AwaitingFull = true;
+                SendStateAuthority(slot.DrivenBy, record.ObjectId, pending.Index, true);
+            }
+
+            pendingStateAuthority.Clear();
+        }
+
+        private void SendStateAuthority(ulong ownerId, uint objectId, byte index, bool enabled)
+        {
+            animatorAuthority.Enabled = enabled;
+            IMessageCodec<AnimatorAuthority> codec = stateProtocol.AnimatorAuthorityCodec;
+            session.SendToObject(ownerId, codec.MessageId, objectId, index, codec.Encode(animatorAuthority).Span);
+        }
+
+        private void ReceiveOwnerState(ulong peerId, uint objectId, byte behaviourIndex, ReadOnlyMemory<byte> body)
+        {
+            if (!TryGetOwnerState(peerId, objectId, behaviourIndex, out StateSlot slot) || slot.MessageId != stateProtocol.AnimatorCodec.MessageId)
+            {
+                return;
+            }
+
+            try
+            {
+                AcceptOwnerState(slot, slot.ReceiveOwner(body));
+            }
+            catch (MessageDecodeException)
+            {
+                LoseOwnerState(slot, peerId, objectId, behaviourIndex);
+                throw;
+            }
+        }
+
+        private void ReceiveOwnerStateDelta(ulong peerId, uint objectId, byte behaviourIndex, ReadOnlyMemory<byte> body)
+        {
+            if (!TryGetOwnerState(peerId, objectId, behaviourIndex, out StateSlot slot) || slot.AwaitingFull)
+            {
+                return;
+            }
+
+            try
+            {
+                stateProtocol.DeltaCodec.Decode(body, ref ownerStateDelta);
+                AcceptOwnerState(slot, slot.ReceiveOwnerDelta(ownerStateDelta.Data));
+            }
+            catch (MessageDecodeException)
+            {
+                LoseOwnerState(slot, peerId, objectId, behaviourIndex);
+                throw;
+            }
+        }
+
+        private bool TryGetOwnerState(ulong peerId, uint objectId, byte behaviourIndex, out StateSlot slot)
+        {
+            slot = null;
+            if (!spawned.TryGetValue(objectId, out EntityRecord record))
+            {
+                return false;
+            }
+
+            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
+            if (behaviourIndex >= behaviours.Count)
+            {
+                return false;
+            }
+
+            slot = behaviours[behaviourIndex].StateSlot;
+            return slot != null && slot.OwnerDriven && slot.DrivenBy == peerId;
+        }
+
+        private static void AcceptOwnerState(StateSlot slot, bool accepted)
+        {
+            if (accepted)
+            {
+                slot.MarkDirty();
+            }
+        }
+
+        private void LoseOwnerState(StateSlot slot, ulong peerId, uint objectId, byte behaviourIndex)
+        {
+            slot.AwaitingFull = true;
+            session.SendToObject(peerId, stateProtocol.ResyncCodec.MessageId, objectId, behaviourIndex, ReadOnlySpan<byte>.Empty);
+        }
+
+        private static byte StateIndexOf(EntityRecord record, StateSlot slot)
+        {
+            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
+            for (int index = 0; index < behaviours.Count; index++)
+            {
+                if (behaviours[index].StateSlot == slot)
+                {
+                    return (byte)index;
+                }
+            }
+
+            throw new InvalidOperationException("the state slot does not belong to its entity");
+        }
+
         private static byte IndexOf(EntityRecord record, TransformSlot slot)
         {
             IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
@@ -1878,6 +2373,22 @@ namespace Fomoxa.Networking.Objects
             public EntityRecord Record { get; }
 
             public TransformSlot Slot { get; }
+
+            public byte Index { get; }
+        }
+
+        private readonly struct OwnerState
+        {
+            public OwnerState(EntityRecord record, StateSlot slot, byte index)
+            {
+                Record = record;
+                Slot = slot;
+                Index = index;
+            }
+
+            public EntityRecord Record { get; }
+
+            public StateSlot Slot { get; }
 
             public byte Index { get; }
         }

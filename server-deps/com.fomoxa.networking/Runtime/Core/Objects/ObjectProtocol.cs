@@ -12,6 +12,8 @@ namespace Fomoxa.Networking.Objects
             IMessageCodec<ObjectDespawn> despawnCodec,
             IMessageCodec<ObjectOwnerChange> ownerChangeCodec,
             IMessageCodec<ObjectSceneMove> sceneMoveCodec,
+            IMessageCodec<ObjectParentChange> parentChangeCodec,
+            IMessageCodec<ObjectNestedSpawn> nestedSpawnCodec,
             MessageChannels channels)
         {
             LocalPeerCodec = localPeerCodec ?? throw new ArgumentNullException(nameof(localPeerCodec));
@@ -20,6 +22,8 @@ namespace Fomoxa.Networking.Objects
             DespawnCodec = despawnCodec ?? throw new ArgumentNullException(nameof(despawnCodec));
             OwnerChangeCodec = ownerChangeCodec ?? throw new ArgumentNullException(nameof(ownerChangeCodec));
             SceneMoveCodec = sceneMoveCodec ?? throw new ArgumentNullException(nameof(sceneMoveCodec));
+            ParentChangeCodec = parentChangeCodec ?? throw new ArgumentNullException(nameof(parentChangeCodec));
+            NestedSpawnCodec = nestedSpawnCodec ?? throw new ArgumentNullException(nameof(nestedSpawnCodec));
             if (channels == null)
             {
                 throw new ArgumentNullException(nameof(channels));
@@ -31,6 +35,8 @@ namespace Fomoxa.Networking.Objects
             EnsureReliable(channels, despawnCodec.MessageId, nameof(ObjectDespawn));
             EnsureReliable(channels, ownerChangeCodec.MessageId, nameof(ObjectOwnerChange));
             EnsureReliable(channels, sceneMoveCodec.MessageId, nameof(ObjectSceneMove));
+            EnsureReliable(channels, parentChangeCodec.MessageId, nameof(ObjectParentChange));
+            EnsureReliable(channels, nestedSpawnCodec.MessageId, nameof(ObjectNestedSpawn));
         }
 
         public IMessageCodec<LocalPeer> LocalPeerCodec { get; }
@@ -44,6 +50,10 @@ namespace Fomoxa.Networking.Objects
         public IMessageCodec<ObjectOwnerChange> OwnerChangeCodec { get; }
 
         public IMessageCodec<ObjectSceneMove> SceneMoveCodec { get; }
+
+        public IMessageCodec<ObjectParentChange> ParentChangeCodec { get; }
+
+        public IMessageCodec<ObjectNestedSpawn> NestedSpawnCodec { get; }
 
         public static ObjectProtocol From(FomoxaRegistry registry)
         {
@@ -59,6 +69,8 @@ namespace Fomoxa.Networking.Objects
                 registry.Codec<ObjectDespawn>(),
                 registry.Codec<ObjectOwnerChange>(),
                 registry.Codec<ObjectSceneMove>(),
+                registry.Codec<ObjectParentChange>(),
+                registry.Codec<ObjectNestedSpawn>(),
                 registry.Channels);
         }
 

@@ -13,7 +13,7 @@ namespace Fomoxa.Networking
 {
     public sealed class NetworkRuntime
     {
-        public const string Version = "0.7.0";
+        public const string Version = "0.8.0";
 
         private readonly FomoxaRegistry registry;
         private readonly NetworkLog log;
@@ -45,8 +45,10 @@ namespace Fomoxa.Networking
                 RequireCodec<ObjectDespawn>(),
                 RequireCodec<ObjectOwnerChange>(),
                 RequireCodec<ObjectSceneMove>(),
+                RequireCodec<ObjectParentChange>(),
+                RequireCodec<ObjectNestedSpawn>(),
                 registry.Channels);
-            var stateProtocol = new StateProtocol(RequireCodec<StateDelta>(), RequireCodec<StateResync>(), RequireCodec<AnimatorState>(), CollectionProtocol.From(registry), registry.Channels);
+            var stateProtocol = new StateProtocol(RequireCodec<StateDelta>(), RequireCodec<StateResync>(), RequireCodec<AnimatorState>(), RequireCodec<AnimatorAuthority>(), CollectionProtocol.From(registry), registry.Channels);
             var transformProtocol = new TransformProtocol(RequireCodec<TransformFrame>(), RequireCodec<TransformSettle>(), RequireCodec<TransformAuthority>(), registry.Channels);
             var sceneProtocol = new SceneProtocol(RequireCodec<SceneLoad>(), RequireCodec<SceneUnload>(), RequireCodec<SceneLoaded>(), registry.Channels);
             var clockProtocol = new ClockProtocol(RequireCodec<TickPing>(), RequireCodec<TickPong>());
@@ -85,7 +87,7 @@ namespace Fomoxa.Networking
                 transferCodec,
                 registry.Channels)
             {
-                Objects = new ObjectFraming(RequireCodec<ObjectFrame>(), stateProtocol.DeltaCodec.MessageId),
+                Objects = new ObjectFraming(RequireCodec<ObjectFrame>(), RequireCodec<ReliableObjectFrame>(), stateProtocol.DeltaCodec.MessageId),
             };
             var sessionConfig = new SessionConfig
             {
@@ -108,6 +110,7 @@ namespace Fomoxa.Networking
             ClientManager = new ClientManager(schema, limits, sessionConfig, protocol, objectProtocol, stateProtocol, transformProtocol, sceneProtocol, clockProtocol, clockSettings, inputProtocol, TimeManager, registry.Rpcs, reconnectPolicy, transport, ServerManager, backends.ClientEntities, backends.ClientScenes, backends.Prediction, clock, log);
             ServerManager.Objects.TickRate = (ushort)TimeManager.TickRate;
             ServerManager.Objects.PhysicsBackend = settings.PhysicsBackend;
+            ServerManager.Entities.RewindHistory.Capacity = ServerRewind.CapacityFor(settings.LagCompensationHistory, settings.TickRate);
             ClientManager.Objects.PhysicsBackend = settings.PhysicsBackend;
             ClientManager.InputRules = inputRules;
             TimeManager.Clock = ClientManager.Clock;
@@ -205,6 +208,7 @@ namespace Fomoxa.Networking
 
         private void RunFrame(TimeSpan now, double elapsedSeconds)
         {
+            TimeManager.FrameTime = now;
             int ticks = TimeManager.Advance(elapsedSeconds);
             if (TimeManager.Mode == TimingMode.Variable)
             {
@@ -260,7 +264,13 @@ namespace Fomoxa.Networking
                 }
 
                 ServerManager.SyncTransforms(TimeManager.Tick);
+                if (ServerManager.State == ServerState.Started)
+                {
+                    ServerManager.RecordRewind(TimeManager.Tick);
+                }
+
                 ClientManager.SyncOwnerTransforms();
+                ClientManager.SyncOwnerStates();
                 if (TimeManager.Mode == TimingMode.Tick)
                 {
                     Send();
@@ -268,8 +278,11 @@ namespace Fomoxa.Networking
             }
         }
 
+        internal Action BeforeStep { get; set; }
+
         private void StepWorlds(IPhysicsWorlds worlds, float seconds, uint tick, bool record, int capacity)
         {
+            BeforeStep?.Invoke();
             stepping.Clear();
             queried.Clear();
             worlds.WorldsToStep(stepping);

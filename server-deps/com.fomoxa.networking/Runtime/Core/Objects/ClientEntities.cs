@@ -32,6 +32,9 @@ namespace Fomoxa.Networking.Objects
         private readonly TransformFrames ownerFrames;
         private readonly TransformSettle ownerSettle = new TransformSettle();
         private readonly List<OwnerSend> ownerSends = new List<OwnerSend>();
+        private readonly List<OwnerSend> ownerStateSends = new List<OwnerSend>();
+        private readonly StateDelta ownerStateDelta = new StateDelta();
+        private AnimatorAuthority animatorAuthority = new AnimatorAuthority();
         private uint ownerTicks;
 
         public ClientEntities(
@@ -64,6 +67,8 @@ namespace Fomoxa.Networking.Objects
             dispatcher.Register(transformProtocol.FrameCodec.MessageId, (peerId, payload) => DeliverFrame(payload));
             dispatcher.RegisterObject(transformProtocol.SettleCodec.MessageId, (peerId, objectId, behaviourIndex, body) => DeliverSettle(objectId, behaviourIndex, body));
             dispatcher.RegisterObject(transformProtocol.AuthorityCodec.MessageId, (peerId, objectId, behaviourIndex, body) => DeliverAuthority(objectId, behaviourIndex, body));
+            dispatcher.RegisterObject(stateProtocol.AnimatorAuthorityCodec.MessageId, (peerId, objectId, behaviourIndex, body) => DeliverStateAuthority(objectId, behaviourIndex, body));
+            dispatcher.RegisterObject(stateProtocol.ResyncCodec.MessageId, (peerId, objectId, behaviourIndex, body) => DeliverOwnerResync(objectId, behaviourIndex));
         }
 
         public event Action<EntityRecord> OnDespawning;
@@ -87,12 +92,14 @@ namespace Fomoxa.Networking.Objects
             Objects = objects;
             objects.OnOwnerChanged += RaiseOwnerChanged;
             objects.OnSceneMoved += RaiseSceneMoved;
+            objects.OnParentChanged += RaiseParentChanged;
         }
 
         public SpawnResult Spawn(in SpawnedObject spawnedObject)
         {
             bool isSceneObject = spawnedObject.SceneObjectId != 0;
-            if (!isSceneObject)
+            bool isNested = spawnedObject.IsNested && !isSceneObject;
+            if (!isSceneObject && !isNested)
             {
                 SpawnResult checkedPrefab = backend.CheckPrefab(spawnedObject);
                 if (checkedPrefab != SpawnResult.Spawned)
@@ -125,9 +132,23 @@ namespace Fomoxa.Networking.Objects
             }
             else
             {
+                INetworkEntity parentEntity = spawnedObject.ParentId != 0 && spawned.TryGetValue(spawnedObject.ParentId, out EntityRecord parentRecord) ? parentRecord.Representation : null;
+                if (spawnedObject.ParentId != 0 && parentEntity == null && (isSceneObject || isNested))
+                {
+                    return SpawnResult.InvalidSpawn;
+                }
+
                 if (isSceneObject)
                 {
-                    SpawnResult placed = backend.PlaceSceneObject(spawnedObject, out entity);
+                    SpawnResult placed = backend.PlaceSceneObject(spawnedObject, parentEntity, out entity);
+                    if (placed != SpawnResult.Spawned)
+                    {
+                        return placed;
+                    }
+                }
+                else if (isNested)
+                {
+                    SpawnResult placed = backend.PlaceNested(spawnedObject, parentEntity, out entity);
                     if (placed != SpawnResult.Spawned)
                     {
                         return placed;
@@ -136,6 +157,10 @@ namespace Fomoxa.Networking.Objects
                 else
                 {
                     entity = backend.Create(spawnedObject);
+                    if (spawnedObject.ParentId != 0 && spawned.TryGetValue(spawnedObject.ParentId, out EntityRecord parent))
+                    {
+                        backend.SetParent(entity, parent.Representation);
+                    }
                 }
 
                 record = new EntityRecord(entity, spawnedObject.PrefabFingerprint) { ObjectId = objectId };
@@ -674,6 +699,87 @@ namespace Fomoxa.Networking.Objects
             foreach (EntityBehaviour behaviour in record.Representation.EntityBehaviours)
             {
                 behaviour.TransformSlot?.Sync.StopSending();
+                if (behaviour.StateSlot != null)
+                {
+                    behaviour.StateSlot.OwnerSending = false;
+                }
+            }
+        }
+
+        public void SyncOwnerStates()
+        {
+            for (int index = ownerStateSends.Count - 1; index >= 0; index--)
+            {
+                OwnerSend send = ownerStateSends[index];
+                EntityRecord record = send.Record;
+                EntityBehaviour behaviour = record.Representation.EntityBehaviours[send.Index];
+                StateSlot slot = behaviour.StateSlot;
+                if (record.Client != this || slot == null || !slot.OwnerSending || !Objects.IsOwner(record.ObjectId))
+                {
+                    if (slot != null)
+                    {
+                        slot.OwnerSending = false;
+                    }
+
+                    ownerStateSends.RemoveAt(index);
+                    continue;
+                }
+
+                behaviour.PrepareState();
+                if (!slot.Capture())
+                {
+                    continue;
+                }
+
+                uint messageId = slot.MessageId;
+                ReadOnlySpan<byte> body = slot.Sent.Span;
+                if (slot.HasDelta)
+                {
+                    ownerStateDelta.Data = slot.Delta;
+                    ReadOnlySpan<byte> delta = stateProtocol.DeltaCodec.Encode(ownerStateDelta).Span;
+                    if (delta.Length < body.Length)
+                    {
+                        messageId = stateProtocol.DeltaCodec.MessageId;
+                        body = delta;
+                    }
+                }
+
+                session.SendToObject(messageId, record.ObjectId, send.Index, body);
+            }
+        }
+
+        private void DeliverStateAuthority(uint objectId, byte behaviourIndex, ReadOnlyMemory<byte> body)
+        {
+            if (!TryGetBehaviour(objectId, behaviourIndex, out EntityRecord record, out EntityBehaviour behaviour) || record.Server != null || behaviour.StateSlot == null)
+            {
+                return;
+            }
+
+            stateProtocol.AnimatorAuthorityCodec.Decode(body, ref animatorAuthority);
+            StateSlot slot = behaviour.StateSlot;
+            if (!animatorAuthority.Enabled || !Objects.IsOwner(objectId))
+            {
+                slot.OwnerSending = false;
+                return;
+            }
+
+            if (!slot.OwnerSending)
+            {
+                ownerStateSends.Add(new OwnerSend(record, behaviourIndex));
+            }
+
+            slot.OwnerSending = true;
+            slot.ForgetSent();
+        }
+
+        private void DeliverOwnerResync(uint objectId, byte behaviourIndex)
+        {
+            if (TryGetBehaviour(objectId, behaviourIndex, out EntityRecord record, out EntityBehaviour behaviour)
+                && record.Server == null
+                && behaviour.StateSlot != null
+                && behaviour.StateSlot.OwnerSending)
+            {
+                behaviour.StateSlot.ForgetSent();
             }
         }
 
@@ -802,6 +908,22 @@ namespace Fomoxa.Networking.Objects
             }
         }
 
+        private void RaiseParentChanged(ObjectParentChangedArgs args)
+        {
+            if (!spawned.TryGetValue(args.ObjectId, out EntityRecord record))
+            {
+                return;
+            }
+
+            if (!ConnectedLocally)
+            {
+                INetworkEntity parent = args.ParentId != 0 && spawned.TryGetValue(args.ParentId, out EntityRecord parentRecord) ? parentRecord.Representation : null;
+                backend.SetParent(record.Representation, parent);
+            }
+
+            StopPredicting(record, args.Tick);
+        }
+
         private void RaiseSceneMoved(ObjectSceneMovedArgs args)
         {
             if (!spawned.TryGetValue(args.ObjectId, out EntityRecord record))
@@ -815,7 +937,17 @@ namespace Fomoxa.Networking.Objects
                 backend.MoveToScene(record.Representation, args.Scene);
             }
 
-            record.ReconcileFrom = args.Tick;
+            StopPredicting(record, args.Tick);
+            foreach (EntityBehaviour behaviour in behaviours)
+            {
+                behaviour.OnSceneChangedClient(args.PreviousScene, args.Scene);
+            }
+        }
+
+        private void StopPredicting(EntityRecord record, uint tick)
+        {
+            IReadOnlyList<EntityBehaviour> behaviours = record.Representation.EntityBehaviours;
+            record.ReconcileFrom = tick;
             bool wasPredicting = IsPredicting(behaviours);
             foreach (EntityBehaviour behaviour in behaviours)
             {
@@ -830,11 +962,6 @@ namespace Fomoxa.Networking.Objects
             if (wasPredicting)
             {
                 ResetReceive(behaviours);
-            }
-
-            foreach (EntityBehaviour behaviour in behaviours)
-            {
-                behaviour.OnSceneChangedClient(args.PreviousScene, args.Scene);
             }
         }
 
