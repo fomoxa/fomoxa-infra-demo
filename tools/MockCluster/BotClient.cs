@@ -49,7 +49,7 @@ namespace MockCluster
             FomoxaAdapters.RegisterAll(registry);
             NetworkRuntime runtime = null!;
             var prefabs = new StandalonePrefabs();
-            prefabs.Register(FomoxaPrefabs.PlayerId, FomoxaPrefabs.PlayerFingerprint, () => new PlayerEntity(() => runtime.TimeManager.TickDelta));
+            prefabs.Register(FomoxaPrefabs.PlayerId, FomoxaPrefabs.PlayerFingerprint, () => new BotEntity(() => runtime.TimeManager.TickDelta));
             var clock = Stopwatch.StartNew();
             runtime = StandaloneRuntime.Create(
                 registry,
@@ -71,7 +71,7 @@ namespace MockCluster
                 }
             };
 
-            Player.BotGather = Climb;
+            BotPlayer.Gather = Climb;
             runtime.ClientManager.StartConnection(ticket.Address, ticket.Port, ticket.Connection);
 
             TimeSpan last = clock.Elapsed;
@@ -95,7 +95,7 @@ namespace MockCluster
             PlayerProfile profile = await lobby.GetProfileAsync(new ProfileRequest(), CallOptions.Within(TimeSpan.FromSeconds(8)));
             Check("Personal best is stored", mine != null && profile.BestSteps >= mine.Steps && profile.BestSteps >= 3, $"(best={profile.BestSteps}, matches={profile.Matches})");
 
-            Player.BotGather = null;
+            BotPlayer.Gather = null;
             Console.WriteLine(ok ? "[bot] ALL PASSED" : "[bot] FAILURES");
             return ok;
         }
@@ -104,7 +104,7 @@ namespace MockCluster
         private static int highest;
 
         /// <summary>Đi tới bục kế tiếp, nhảy khi sát mép. Dựa vào vị trí server gửi về nên không cần biết điểm xuất phát.</summary>
-        private static void Climb(Player player, MoveInput input)
+        private static void Climb(BotPlayer player, MoveInput input)
         {
             if (player.Replicated is not Vector3 position)
             {

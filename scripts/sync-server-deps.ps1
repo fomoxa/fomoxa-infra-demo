@@ -14,7 +14,19 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $myGame = Join-Path $repoRoot "MyGame"
 $target = Join-Path $repoRoot "server-deps"
 
+$manifestDependencies = (Get-Content (Join-Path $myGame "Packages/manifest.json") -Raw | ConvertFrom-Json).dependencies
+
 function Find-Package([string]$name) {
+    $declared = $manifestDependencies.$name
+    if ($declared -and $declared.StartsWith("file:")) {
+        $local = Join-Path (Join-Path $myGame "Packages") $declared.Substring(5)
+        if (-not (Test-Path $local)) {
+            throw "package $name points to $declared, which does not exist"
+        }
+
+        return (Resolve-Path $local).Path
+    }
+
     $embedded = Join-Path $myGame "Packages/$name"
     if (Test-Path $embedded) {
         return $embedded
@@ -64,7 +76,10 @@ $rpcOut = Join-Path $target "com.fomoxa.rpc"
 
 $count = 0
 $count += Copy-Source (Join-Path $networking "Runtime/Core") (Join-Path $netOut "Runtime/Core") "*.cs"
+$count += Copy-Source (Join-Path $networking "Runtime/Core/Generators") (Join-Path $netOut "Runtime/Core/Generators") "*.dll"
 $count += Copy-Source (Join-Path $networking "Standalone~") (Join-Path $netOut "Standalone~") "*.cs"
+$count += Copy-Source (Join-Path $networking "Standalone~") (Join-Path $netOut "Standalone~") "*.props"
+$count += Copy-Source (Join-Path $networking "Standalone~") (Join-Path $netOut "Standalone~") "*.csproj"
 $count += Copy-Source (Join-Path $networking "Runtime/Plugins") (Join-Path $netOut "Runtime/Plugins") "Fomoxa.*.dll"
 $count += Copy-Source (Join-Path $rpc "Runtime/Fomoxa.Rpc") (Join-Path $rpcOut "Runtime/Fomoxa.Rpc") "*.cs"
 $count += Copy-Source (Join-Path $rpc "Runtime/Directory") (Join-Path $rpcOut "Runtime/Directory") "*.cs"
@@ -72,8 +87,17 @@ $count += Copy-Source (Join-Path $rpc "Runtime/Generators") (Join-Path $rpcOut "
 
 $netVersion = (Get-Content (Join-Path $networking "package.json") -Raw | ConvertFrom-Json).version
 $rpcVersion = (Get-Content (Join-Path $rpc "package.json") -Raw | ConvertFrom-Json).version
-$netSource = $networking.Substring($repoRoot.Length).TrimStart('\', '/').Replace('\', '/')
-$rpcSource = $rpc.Substring($repoRoot.Length).TrimStart('\', '/').Replace('\', '/')
+function Source-Of([string]$name, [string]$path) {
+    $declared = $manifestDependencies.$name
+    if ($declared -and $declared.StartsWith("file:")) {
+        return $declared
+    }
+
+    return $path.Substring($repoRoot.Length).TrimStart('\', '/').Replace('\', '/')
+}
+
+$netSource = Source-Of "com.fomoxa.networking" $networking
+$rpcSource = Source-Of "com.fomoxa.rpc" $rpc
 
 $manifest = Join-Path $target "README.md"
 @"
@@ -87,7 +111,8 @@ Bản vendor của phần source 2 package Fomoxa mà ``MyGame\Server~`` biên d
 | ``com.fomoxa.networking`` | $netVersion | ``$netSource`` |
 | ``com.fomoxa.rpc`` | $rpcVersion | ``$rpcSource`` |
 
-Đã sao chép: ``Runtime/Core``, ``Standalone~``, ``Runtime/Plugins/*.dll`` (networking);
+Đã sao chép: ``Runtime/Core`` (gồm ``Generators/*.dll``), ``Standalone~`` (``*.cs``, ``*.props``,
+``*.csproj``), ``Runtime/Plugins/*.dll`` (networking);
 ``Runtime/Fomoxa.Rpc``, ``Runtime/Directory``, ``Runtime/Generators/*.dll`` (rpc). Bỏ
 ``Runtime/Unity``, ``Editor``, ``Tests`` vì console server không dùng UnityEngine.
 "@ | Set-Content -Path $manifest -Encoding utf8

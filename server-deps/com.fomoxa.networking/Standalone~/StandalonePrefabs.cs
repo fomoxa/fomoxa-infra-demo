@@ -3,9 +3,11 @@ using System.Collections.Generic;
 
 namespace Fomoxa.Networking.Standalone
 {
-    public sealed class StandalonePrefabs
+    internal sealed class StandalonePrefabs
     {
         private readonly Dictionary<uint, Entry> entries = new Dictionary<uint, Entry>();
+
+        internal Action<INetworkEntity> Ended { get; set; }
 
         public void Register(uint prefabId, uint fingerprint, Func<StandaloneEntity> create)
         {

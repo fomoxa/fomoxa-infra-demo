@@ -4,6 +4,7 @@ WORKDIR /src
 
 # Sao chép vendor dependencies, model mạng, generated code và project console server
 COPY server-deps/ server-deps/
+COPY MyGame/Assets/Network/Player.cs MyGame/Assets/Network/Player.cs
 COPY MyGame/Assets/Network/Models/ MyGame/Assets/Network/Models/
 COPY MyGame/Assets/Network/Generated/ MyGame/Assets/Network/Generated/
 COPY MyGame/Assets/Network/Rpc/ MyGame/Assets/Network/Rpc/

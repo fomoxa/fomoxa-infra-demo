@@ -5,9 +5,10 @@ Bản vendor của phần source 2 package Fomoxa mà `MyGame\Server~` biên d�
 
 | Package | Version | Nguồn |
 |---|---|---|
-| `com.fomoxa.networking` | 0.8.0 | `MyGame/Library/PackageCache/com.fomoxa.networking@7e6ac794c0ac` |
-| `com.fomoxa.rpc` | 0.1.11 | `MyGame/Library/PackageCache/com.fomoxa.rpc@be39a7aeca66` |
+| `com.fomoxa.networking` | 0.8.0 | `file:../../../unity/com.fomoxa.networking` |
+| `com.fomoxa.rpc` | 0.1.11 | `file:../../../unity/com.fomoxa.rpc` |
 
-Đã sao chép: `Runtime/Core`, `Standalone~`, `Runtime/Plugins/*.dll` (networking);
+Đã sao chép: `Runtime/Core` (gồm `Generators/*.dll`), `Standalone~` (`*.cs`, `*.props`,
+`*.csproj`), `Runtime/Plugins/*.dll` (networking);
 `Runtime/Fomoxa.Rpc`, `Runtime/Directory`, `Runtime/Generators/*.dll` (rpc). Bỏ
 `Runtime/Unity`, `Editor`, `Tests` vì console server không dùng UnityEngine.

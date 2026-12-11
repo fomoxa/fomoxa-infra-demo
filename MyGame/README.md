@@ -20,7 +20,8 @@ MyGame/
       Rpc/Services.cs            bản copy Services.cs của backend (interface fRPC)
       Generated/                 do fomoxac + fRPC sinh, ĐỪNG sửa tay
       Generated/StateModels/MoveInput.cs  model input (X, Z, Jump), Editor sinh từ trường của Player
-      Player.cs                  NetworkBehaviour: trường [NetworkInput], OnGatherInput + OnApplyInput
+      Player.cs                  NetworkBehaviour dùng chung với Server~: trường [NetworkInput], OnApplyInput
+      Player.Unity.cs            phần chỉ Unity: đọc phím hoặc bot (GatherInput), log, [Pos]
       Launcher.cs                Host / pod / spawn player khi có peer
       RoomJoiner.cs              login backend → JoinRoom → nối pod bằng grant
       PlayerCamera.cs            camera bám theo player của mình
@@ -29,9 +30,8 @@ MyGame/
     Scenes/Game.unity            scene đã dựng sẵn
     Prefabs/Player.prefab        capsule + NetworkObject + NetworkTransform + Player
   Server~/                     (P5) console server .NET 8 - pod không cần Unity
-    MyGame.Server.csproj       build từ ../server-deps (source vendor)
-    Program.cs                 vòng lặp frame + DirectoryPod + spawn theo peer
-    PlayerEntity.cs            StandaloneEntity: PlayerTransform + Player (khớp prefab)
+    MyGame.Server.csproj       nhập Fomoxa.Networking.Console.props của ../server-deps, biên dịch Player.cs
+    Program.cs                 ServerRunner (Listen, StopOnSignal tắt) + DirectoryPod + spawn theo peer
     PodConfig.cs               --key=value → env → mặc định
     PodTransport.cs            listener mã hoá, gắn ticket key sau khi register
   Builds/MyGame.exe              bản build dùng làm pod và client
@@ -68,16 +68,23 @@ Sửa giao diện: mở `.uxml` bằng UI Builder hoặc chỉnh `.uss`, không 
 
 ## Package
 
-`Packages/manifest.json` lấy package trực tiếp từ GitHub, không dùng đường dẫn local:
+Nhánh `server-api` dùng API server chưa phát hành, nên `Packages/manifest.json`
+trỏ tới checkout `unity` nằm cạnh repo này:
 
 ```json
-"com.fomoxa.networking": "https://github.com/fomoxa/com.fomoxa.networking.git#0.8.0",
-"com.fomoxa.rpc": "https://github.com/fomoxa/com.fomoxa.rpc.git#0.1.11"
+"com.fomoxa.networking": "file:../../../unity/com.fomoxa.networking",
+"com.fomoxa.rpc": "file:../../../unity/com.fomoxa.rpc"
 ```
 
-Unity clone về `Library/PackageCache/` và ghim đúng commit trong
-`Packages/packages-lock.json`. Máy cần có `git` trong PATH (máy này có 2.52.0).
-Đổi version chỉ cần sửa tag sau dấu `#` rồi để Unity resolve lại.
+Bố cục cần có:
+
+```
+<thư mục cha>/
+  fomoxa-infra-demo/   repo này
+  unity/               repo unity, nhánh main
+```
+
+`scripts\sync-server-deps.ps1` đọc cùng đường dẫn đó khi chép source sang `server-deps/`.
 
 ## Chạy đủ cụm: directory + gateway + backend + pod (P3/P4)
 
@@ -155,13 +162,17 @@ directory biết room nằm ở pod nào, còn gateway học bảng pod từ dir
 ## Console server (P5)
 
 Từ P5, pod mặc định là `MyGame/Server~` - bản .NET 8 của server, không cần Unity,
-để đóng image Linux cho Agones. Nó khớp prefab `Player.prefab` từng behaviour
-(`PlayerTransform` rồi `Player`, `syncPosition/Rotation` bật, `syncScale` tắt,
-ngưỡng `0.01 / 0.1 / 0.01`), nên client Unity join vào không cần sửa gì.
+để đóng image Linux cho Agones. Pod chạy bằng `ServerRunner` của package và
+đăng ký prefab người chơi với `NetworkTransform` rồi lớp `Player` dùng chung
+(`Assets/Network/Player.cs`), cùng thứ tự với `Player.prefab`; id và fingerprint
+lấy từ `Generated/FomoxaPrefabs.cs`, nên client Unity join vào không cần sửa gì.
+`ServerRunner` không tự mở cổng và không tự bắt `SIGTERM` (`Listen`,
+`StopOnSignal` tắt): pod mở cổng sau khi đăng ký với directory và xả kết nối ở
+`SIGTERM` đầu tiên.
 
-Source của 2 package Fomoxa được vendor vào `server-deps/` vì đường dẫn thật
-(`Library/PackageCache/com.fomoxa.networking@<hash>`) có hash và bị gitignore.
-Sinh lại mỗi khi đổi version trong `Packages/manifest.json`:
+Source của 2 package Fomoxa được vendor vào `server-deps/` để build pod và image
+Docker không cần checkout `unity`. Sinh lại mỗi khi package ở `../unity` đổi hoặc
+sau khi Unity sinh lại `Assets/Network/Generated/`:
 
 ```powershell
 cd D:\Documents\fomoxa

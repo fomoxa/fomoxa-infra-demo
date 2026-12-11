@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Reflection;
 using Fomoxa.Networking.Simulation;
 
 namespace Fomoxa.Networking.Standalone
 {
-    public class StandaloneEntity : INetworkEntity, IPoseSignals, IChildBodyPoses, IEntityPoseTarget, IRewindTargets
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
+    internal class StandaloneEntity : INetworkEntity, IEntityBehaviours, IPoseSignals, IChildBodyPoses, IEntityPoseTarget, IRewindTargets
     {
         private static readonly Dictionary<Type, bool> PoseOverrides = new Dictionary<Type, bool>();
         private readonly EntityBehaviour[] behaviours;
@@ -19,8 +21,8 @@ namespace Fomoxa.Networking.Standalone
         private readonly List<PhysicsBody> bodies = new List<PhysicsBody>();
         private readonly List<PhysicsBody2D> bodies2D = new List<PhysicsBody2D>();
         private readonly BodyRewindTargets rewindTargets = new BodyRewindTargets();
-        private readonly List<(BodyState State, BodyKind Kind)> movedStates = new List<(BodyState State, BodyKind Kind)>();
-        private readonly List<(BodyState2D State, BodyKind Kind)> movedStates2D = new List<(BodyState2D State, BodyKind Kind)>();
+        private readonly List<(BodyState State, BodyKind Kind, bool Enabled)> movedStates = new List<(BodyState State, BodyKind Kind, bool Enabled)>();
+        private readonly List<(BodyState2D State, BodyKind Kind, bool Enabled)> movedStates2D = new List<(BodyState2D State, BodyKind Kind, bool Enabled)>();
         private bool childrenRead;
         private Vector3 position;
         private Quaternion rotation = Quaternion.Identity;
@@ -57,8 +59,15 @@ namespace Fomoxa.Networking.Standalone
             }
 
             signalsPose = !OverridesPose(GetType());
+            Representation = this;
             EntityBehaviour.Attach(this);
         }
+
+        internal INetworkEntity Representation { get; set; }
+
+        internal bool ActivateOnSpawn { get; set; }
+
+        internal static StandaloneEntity Of(INetworkEntity entity) => entity as StandaloneEntity ?? (entity as IStandaloneRepresentation)?.Entity;
 
         public uint PrefabId { get; }
 
@@ -468,13 +477,13 @@ namespace Fomoxa.Networking.Standalone
             ReadChildren();
             if (TryGetBody(out BodyDesc body))
             {
-                Body = physics.AddBody(this, Scene, new BodyDesc(body.Kind, body.Colliders, at, facing, body.Mass, body.Motion));
+                Body = physics.AddBody(Representation, Scene, new BodyDesc(body.Kind, body.Colliders, at, facing, body.Mass, body.Motion));
                 bodies.Add(Body);
             }
 
             if (TryGetBody2D(out BodyDesc2D body2D))
             {
-                Body2D = physics.AddBody2D(this, Scene, new BodyDesc2D(body2D.Kind, body2D.Colliders, new Vector2(at.X, at.Y), angle, body2D.Mass, body2D.Motion));
+                Body2D = physics.AddBody2D(Representation, Scene, new BodyDesc2D(body2D.Kind, body2D.Colliders, new Vector2(at.X, at.Y), angle, body2D.Mass, body2D.Motion));
                 bodies2D.Add(Body2D);
             }
 
@@ -483,7 +492,7 @@ namespace Fomoxa.Networking.Standalone
                 BodyDesc described = child.Body;
                 Vector3 childPosition = at + Vector3.Transform(child.LocalPosition, facing);
                 Quaternion childRotation = Quaternion.Normalize(facing * child.LocalRotation);
-                PhysicsBody created = physics.AddBody(this, Scene, new BodyDesc(described.Kind, described.Colliders, childPosition, childRotation, described.Mass, described.Motion));
+                PhysicsBody created = physics.AddBody(Representation, Scene, new BodyDesc(described.Kind, described.Colliders, childPosition, childRotation, described.Mass, described.Motion));
                 childBodies.Add(created);
                 bodies.Add(created);
             }
@@ -492,7 +501,7 @@ namespace Fomoxa.Networking.Standalone
             {
                 BodyDesc2D described = child.Body;
                 Vector2 childPosition = new Vector2(at.X, at.Y) + Rotate(child.LocalPosition, angle);
-                PhysicsBody2D created = physics.AddBody2D(this, Scene, new BodyDesc2D(described.Kind, described.Colliders, childPosition, angle + child.LocalRotation, described.Mass, described.Motion));
+                PhysicsBody2D created = physics.AddBody2D(Representation, Scene, new BodyDesc2D(described.Kind, described.Colliders, childPosition, angle + child.LocalRotation, described.Mass, described.Motion));
                 childBodies2D.Add(created);
                 bodies2D.Add(created);
             }
@@ -515,7 +524,7 @@ namespace Fomoxa.Networking.Standalone
                 rotation = Rotation;
             }
 
-            physics.RemoveBodies(this);
+            physics.RemoveBodies(Representation);
             Body = default;
             Body2D = default;
             childBodies.Clear();
@@ -537,12 +546,12 @@ namespace Fomoxa.Networking.Standalone
             movedStates2D.Clear();
             foreach (PhysicsBody body in bodies)
             {
-                movedStates.Add((body.State, body.Kind));
+                movedStates.Add((body.State, body.Kind, body.Enabled));
             }
 
             foreach (PhysicsBody2D body in bodies2D)
             {
-                movedStates2D.Add((body.State, body.Kind));
+                movedStates2D.Add((body.State, body.Kind, body.Enabled));
             }
 
             DetachBodies(physics);
@@ -557,6 +566,7 @@ namespace Fomoxa.Networking.Standalone
                 }
 
                 body.State = movedStates[index].State;
+                body.Enabled = movedStates[index].Enabled;
             }
 
             for (int index = 0; index < bodies2D.Count && index < movedStates2D.Count; index++)
@@ -568,6 +578,7 @@ namespace Fomoxa.Networking.Standalone
                 }
 
                 body.State = movedStates2D[index].State;
+                body.Enabled = movedStates2D[index].Enabled;
             }
 
             movedStates.Clear();
@@ -578,19 +589,19 @@ namespace Fomoxa.Networking.Standalone
         {
             if (Body.IsValid)
             {
-                physics.PlaceProxy(this, Body);
+                physics.PlaceProxy(Representation, Body);
             }
 
             if (Body2D.IsValid)
             {
-                physics.PlaceProxy(this, Body2D);
+                physics.PlaceProxy(Representation, Body2D);
             }
 
             for (int index = 0; index < childBodies.Count; index++)
             {
                 if (Synchronizes(ChildBody.Of(index)))
                 {
-                    physics.PlaceProxy(this, childBodies[index]);
+                    physics.PlaceProxy(Representation, childBodies[index]);
                 }
             }
 
@@ -598,7 +609,7 @@ namespace Fomoxa.Networking.Standalone
             {
                 if (Synchronizes(ChildBody.Of2D(index)))
                 {
-                    physics.PlaceProxy(this, childBodies2D[index]);
+                    physics.PlaceProxy(Representation, childBodies2D[index]);
                 }
             }
         }
@@ -721,6 +732,32 @@ namespace Fomoxa.Networking.Standalone
             }
         }
 
+        internal PhysicsBody SiteBody(BehaviourSite site) =>
+            !site.TryGetBody(out ChildBody child) ? Body : child.Is2D ? default : ChildBodyAt(child);
+
+        internal PhysicsBody2D SiteBody2D(BehaviourSite site) =>
+            !site.TryGetBody(out ChildBody child) ? Body2D : child.Is2D ? ChildBody2DAt(child) : default;
+
+        internal IReadOnlyList<ColliderDesc> SiteColliders(BehaviourSite site)
+        {
+            if (!site.TryGetBody(out ChildBody child))
+            {
+                return TryGetBody(out BodyDesc body) ? body.Colliders : Array.Empty<ColliderDesc>();
+            }
+
+            return !child.Is2D && child.Index < childDescs.Count ? childDescs[child.Index].Body.Colliders : Array.Empty<ColliderDesc>();
+        }
+
+        internal IReadOnlyList<ColliderDesc2D> SiteColliders2D(BehaviourSite site)
+        {
+            if (!site.TryGetBody(out ChildBody child))
+            {
+                return TryGetBody2D(out BodyDesc2D body) ? body.Colliders : Array.Empty<ColliderDesc2D>();
+            }
+
+            return child.Is2D && child.Index < childDescs2D.Count ? childDescs2D[child.Index].Body.Colliders : Array.Empty<ColliderDesc2D>();
+        }
+
         private PhysicsBody ChildBodyAt(ChildBody body) =>
             body.Index < childBodies.Count ? childBodies[body.Index] : default;
 
@@ -769,7 +806,7 @@ namespace Fomoxa.Networking.Standalone
             record?.Server?.SignalTransform(record);
         }
 
-        private static bool OverridesPose(Type type)
+        private static bool OverridesPose([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type)
         {
             lock (PoseOverrides)
             {
@@ -783,11 +820,11 @@ namespace Fomoxa.Networking.Standalone
             }
         }
 
-        private static bool OverridesGetter(Type type, string property)
+        private static bool OverridesGetter([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string property)
         {
             for (Type current = type; current != typeof(StandaloneEntity); current = current.BaseType)
             {
-                MethodInfo getter = current.GetProperty(property, BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)?.GetMethod;
+                MethodInfo getter = current.GetProperty(property, BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.Instance)?.GetMethod;
                 if (getter != null && getter.GetBaseDefinition().DeclaringType == typeof(StandaloneEntity))
                 {
                     return true;

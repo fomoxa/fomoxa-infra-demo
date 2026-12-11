@@ -9,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fomoxa.Networking;
 using Fomoxa.Networking.Sessions;
-using Fomoxa.Networking.Standalone;
 using Fomoxa.Rpc.Directory;
 using Generated;
 using MyGame.Network;
@@ -22,7 +21,7 @@ namespace MyGame.Server
     /// </summary>
     public static class Program
     {
-        public static async Task<int> Main()
+        public static async Task<int> Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
 
@@ -40,70 +39,67 @@ namespace MyGame.Server
             var registry = new FomoxaRegistry();
             FomoxaAdapters.RegisterAll(registry);
 
-            NetworkRuntime runtime = null!;
-            var prefabs = new StandalonePrefabs();
-            prefabs.Register(
-                FomoxaPrefabs.PlayerId,
-                FomoxaPrefabs.PlayerFingerprint,
-                () => new PlayerEntity(() => runtime.TimeManager.TickDelta));
-
             var clock = Stopwatch.StartNew();
             var transport = new PodTransport(registry) { BehindGateway = config.BehindGateway };
 
             using var agones = await AgonesLifecycle.StartAsync(config.Agones);
 
-            runtime = StandaloneRuntime.Create(
-                registry,
-                new NetworkSettings
-                {
-                    TickRate = 30,
-                    MaxTicksPerFrame = 3,
-                    InputBuffer = 2,
-                    LogSendDropped = false,
-                    LogReceiveDropped = false,
-                },
-                transport,
-                prefabs,
-                new StandaloneBehaviours(),
-                new SceneFileDirectory(Path.Combine(AppContext.BaseDirectory, "Scenes")),
-                () => clock.Elapsed,
-                NetworkLog.Console);
+            ServerRunnerOptions options = ServerRunnerOptions.Parse(args);
+            options.Registry = registry;
+            options.Settings = new NetworkSettings
+            {
+                TickRate = 30,
+                MaxTicksPerFrame = 3,
+                InputBuffer = 2,
+                LogSendDropped = false,
+                LogReceiveDropped = false,
+            };
+            options.Transport = transport;
+            options.Listen = false;
+            options.StopOnSignal = false;
+            var runner = new ServerRunner(options);
+            NetworkManager manager = runner.NetworkManager;
+            ServerManager server = manager.ServerManager;
+            manager.Prefabs.Register(
+                FomoxaPrefabs.PlayerId,
+                FomoxaPrefabs.PlayerFingerprint,
+                () => new NetworkBehaviour[] { new NetworkTransform(), new Player() });
 
             int slot = 0;
             var authenticator = new PodAuthenticator();
-            runtime.ServerManager.Authenticator = authenticator;
-            var entities = new Dictionary<ulong, PlayerEntity>();
+            server.Authenticator = authenticator;
+            var players = new Dictionary<ulong, Player>();
             var scoreGate = new object();
             IReadOnlyList<(string Player, uint Steps)> scoreSnapshot = Array.Empty<(string, uint)>();
-            runtime.ServerManager.OnRemoteConnectionState += args =>
+            server.OnRemoteConnectionState += connection =>
             {
-                if (args.State == ConnectionState.Started)
+                if (connection.State == ConnectionState.Started)
                 {
-                    agones.OnPlayerConnected(args.PeerId);
-                    var player = new PlayerEntity(() => runtime.TimeManager.TickDelta);
-                    player.Position = new Vector3(0f, 1f, 0f) + SpawnOffset();
-                    runtime.ServerManager.Spawn(player, args.PeerId);
+                    agones.OnPlayerConnected(connection.PeerId);
+                    Vector3 spawnAt = new Vector3(0f, 1f, 0f) + SpawnOffset();
+                    NetworkObject spawned = manager.Prefabs.Take(FomoxaPrefabs.PlayerId, spawnAt, Quaternion.Identity);
+                    server.Spawn(spawned, connection.PeerId);
                     lock (scoreGate)
                     {
-                        entities[args.PeerId] = player;
+                        players[connection.PeerId] = spawned.GetBehaviour<Player>();
                     }
 
-                    Console.WriteLine($"[Pod] peer {args.PeerId}: Started -> spawn at {player.Position}");
+                    Console.WriteLine($"[Pod] peer {connection.PeerId}: Started -> spawn at {spawnAt}");
                     return;
                 }
 
-                if (args.State == ConnectionState.Stopped)
+                if (connection.State == ConnectionState.Stopped)
                 {
-                    agones.OnPlayerDisconnected(args.PeerId);
+                    agones.OnPlayerDisconnected(connection.PeerId);
                     lock (scoreGate)
                     {
-                        entities.Remove(args.PeerId);
+                        players.Remove(connection.PeerId);
                     }
 
-                    authenticator.Forget(args.PeerId);
+                    authenticator.Forget(connection.PeerId);
                 }
 
-                Console.WriteLine($"[Pod] peer {args.PeerId}: {args.State} {args.Reason}");
+                Console.WriteLine($"[Pod] peer {connection.PeerId}: {connection.State} {connection.Reason}");
             };
 
             Vector3 SpawnOffset()
@@ -115,7 +111,13 @@ namespace MyGame.Server
 
             using var stopping = new ManualResetEventSlim();
 
-            using var pod = new DirectoryPod(runtime, new DirectoryPodSettings
+            void Shutdown()
+            {
+                stopping.Set();
+                runner.Stop();
+            }
+
+            using var pod = new DirectoryPod(server, manager.TimeManager, new DirectoryPodSettings
             {
                 DirectoryAddress = config.DirectoryHost,
                 DirectoryPort = config.DirectoryPort,
@@ -131,13 +133,13 @@ namespace MyGame.Server
             using var backendReporter = BackendReporter.StartIfConfigured(
                 config,
                 () => pod.Rooms,
-                () => runtime.ServerManager.PeerCount,
+                () => server.PeerCount,
                 () => scoreSnapshot);
 
             bool draining = false;
 
             using var metrics = new MyGame.Backend.Metrics("fomoxa_pod");
-            metrics.Gauge("players", "Số người chơi đang kết nối vào pod", () => runtime.ServerManager.PeerCount);
+            metrics.Gauge("players", "Số người chơi đang kết nối vào pod", () => server.PeerCount);
             metrics.Gauge("rooms", "Số phòng pod đang giữ", () => pod.Rooms.Count);
             metrics.Gauge("draining", "1 nếu pod đang drain", () => draining ? 1 : 0);
             metrics.Gauge("registered", "1 nếu pod đã đăng ký với directory", () => pod.IsRegistered ? 1 : 0);
@@ -146,9 +148,9 @@ namespace MyGame.Server
                 lock (scoreGate)
                 {
                     uint best = 0;
-                    foreach (PlayerEntity entity in entities.Values)
+                    foreach (Player player in players.Values)
                     {
-                        best = System.Math.Max(best, (uint)entity.Behaviour.Steps);
+                        best = System.Math.Max(best, (uint)player.Steps);
                     }
 
                     return best;
@@ -168,18 +170,18 @@ namespace MyGame.Server
             {
                 Console.WriteLine($"[Pod] registered id={registration.PodId} changed={registration.ChangedPodId}");
 
-                if (registration.ChangedPodId && runtime.ServerManager.State != ServerState.Stopped)
+                if (registration.ChangedPodId && server.State != ServerState.Stopped)
                 {
                     Console.WriteLine("[Pod] ticket key changed, rebuilding listener");
-                    runtime.ServerManager.StopConnection();
+                    server.StopConnection();
                 }
 
                 transport.Use(new ConnectTokens(registry, registration.TicketKey), config.PodName);
 
-                if (runtime.ServerManager.State == ServerState.Stopped)
+                if (server.State == ServerState.Stopped)
                 {
-                    runtime.ServerManager.StartConnection(config.Port);
-                    Console.WriteLine($"[Pod] listening on udp {runtime.ServerManager.Port}");
+                    server.StartConnection(config.Port);
+                    Console.WriteLine($"[Pod] listening on udp {server.Port}");
                 }
 
                 if (config.ClaimOne)
@@ -205,7 +207,7 @@ namespace MyGame.Server
             {
                 Console.WriteLine("[Pod] drain deadline reached");
                 _ = agones.ShutdownAsync();
-                stopping.Set();
+                Shutdown();
             };
 
             pod.OnError += error => Console.Error.WriteLine("[Pod] " + error);
@@ -269,61 +271,57 @@ namespace MyGame.Server
             Console.WriteLine(
                 $"[Pod] registering {config.PodName} ({config.PodAddress}:{config.Port}, version {config.Version}) at {config.DirectoryHost}:{config.DirectoryPort}");
 
-            TimeSpan last = clock.Elapsed;
             double nextTrace = 0;
             double nextHealth = 0;
             double nextScores = 0;
-            while (!stopping.IsSet)
+            manager.TimeManager.OnTick += () =>
             {
-                TimeSpan now = clock.Elapsed;
-                runtime.BeginFrame(now, (now - last).TotalSeconds);
-                runtime.EndFrame();
-                last = now;
-
-                if (now.TotalSeconds >= nextScores)
+                double now = clock.Elapsed.TotalSeconds;
+                if (now >= nextScores)
                 {
-                    nextScores = now.TotalSeconds + 1;
+                    nextScores = now + 1;
                     var snapshot = new List<(string Player, uint Steps)>();
                     lock (scoreGate)
                     {
-                        foreach (KeyValuePair<ulong, PlayerEntity> entry in entities)
+                        foreach (KeyValuePair<ulong, Player> entry in players)
                         {
-                            snapshot.Add((authenticator.NameOf(entry.Key), (uint)entry.Value.Behaviour.Steps));
+                            snapshot.Add((authenticator.NameOf(entry.Key), (uint)entry.Value.Steps));
                         }
                     }
 
                     scoreSnapshot = snapshot;
                 }
 
-                if (now.TotalSeconds >= nextHealth)
+                if (now >= nextHealth)
                 {
-                    nextHealth = now.TotalSeconds + 2;
+                    nextHealth = now + 2;
                     agones.Health();
                 }
 
-                if (config.Trace && now.TotalSeconds >= nextTrace)
+                if (config.Trace && now >= nextTrace)
                 {
-                    nextTrace = now.TotalSeconds + 2;
-                    foreach (KeyValuePair<uint, INetworkEntity> entry in runtime.ServerManager.Spawned)
+                    nextTrace = now + 2;
+                    lock (scoreGate)
                     {
-                        Vector3 position = entry.Value.ReadWorldPosition();
-                        Console.WriteLine($"[Pos] id={entry.Key} pos=({position.X:F2}, {position.Y:F2}, {position.Z:F2})");
+                        foreach (Player player in players.Values)
+                        {
+                            Vector3 position = player.NetworkObject.Position;
+                            Console.WriteLine($"[Pos] id={player.NetworkObject.ObjectId} pos=({position.X:F2}, {position.Y:F2}, {position.Z:F2})");
+                        }
                     }
                 }
 
-                if (drainRequested && runtime.ServerManager.PeerCount == 0)
+                if (drainRequested && server.PeerCount == 0)
                 {
                     Console.WriteLine("[Pod] drain: no players left, exiting");
-                    stopping.Set();
+                    Shutdown();
                 }
+            };
 
-                Thread.Sleep(1);
-            }
-
-            runtime.ServerManager.StopConnection();
+            int exitCode = runner.Run();
             await agones.ShutdownAsync();
             Console.WriteLine("[Pod] stopped");
-            return 0;
+            return exitCode;
 
             void Stop(PosixSignalContext context)
             {
@@ -331,7 +329,7 @@ namespace MyGame.Server
 
                 if (drainRequested || !pod.IsRegistered)
                 {
-                    stopping.Set();
+                    Shutdown();
                     return;
                 }
 
@@ -343,7 +341,7 @@ namespace MyGame.Server
                     if (task.IsFaulted || task.IsCanceled)
                     {
                         Console.Error.WriteLine($"[Pod] RequestDrain error: {task.Exception?.GetBaseException().Message}; exiting immediately");
-                        stopping.Set();
+                        Shutdown();
                     }
                 });
             }

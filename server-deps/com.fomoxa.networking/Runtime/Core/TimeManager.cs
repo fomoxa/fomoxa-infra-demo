@@ -38,6 +38,8 @@ namespace Fomoxa.Networking
 
         public double TickDelta => 1.0 / TickRate;
 
+        public double TickTime => Tick * TickDelta;
+
         public int MaxTicksPerFrame { get; }
 
         public TimingMode Mode { get; }
@@ -84,6 +86,8 @@ namespace Fomoxa.Networking
         }
 
         private ClockEstimator FollowedClock => Clock != null && FollowsClock != null && FollowsClock() ? Clock : null;
+
+        internal double SecondsToNextTick => Math.Max(0, 1 - accumulatedTicks) / TickRate;
 
         internal void UseTickRate(int tickRate)
         {

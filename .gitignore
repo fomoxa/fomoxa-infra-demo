@@ -21,6 +21,7 @@
 # Console server (MyGame/Server~) - output dotnet
 /MyGame/Server~/bin/
 /MyGame/Server~/obj/
+/server-deps/com.fomoxa.networking/Build~/
 
 # Unity (phòng khi mở nhầm ở thư mục gốc)
 /[Ll]ibrary/

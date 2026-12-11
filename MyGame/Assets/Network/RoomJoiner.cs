@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Fomoxa.Net;
 using Fomoxa.Net.Transports;
+using Fomoxa.Networking;
 using Fomoxa.Networking.Transports;
 using Fomoxa.Rpc;
 using Fomoxa.Rpc.Net;

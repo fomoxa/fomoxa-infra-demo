@@ -3,11 +3,13 @@ using System.Collections.Generic;
 
 namespace Fomoxa.Networking.Standalone
 {
-    public sealed class StandaloneBehaviours
+    internal sealed class StandaloneBehaviours
     {
         private readonly Dictionary<string, Delegate> factories = new Dictionary<string, Delegate>(StringComparer.Ordinal);
 
         public void Register(string typeName, Func<EntityBehaviour> create) => Add(typeName, create);
+
+        internal Action<StandaloneEntity> Represent { get; set; }
 
         public void Register(string typeName, Func<BehaviourSite, EntityBehaviour> create) => Add(typeName, create);
 

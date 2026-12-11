@@ -23,7 +23,6 @@
   <ItemGroup>
     <Compile Include="$(Core)/Runtime/Core/**/*.cs" />
     <Compile Include="$(Core)/Standalone~/**/*.cs" />
-    <Compile Include="$(Game)/Server~/PlayerEntity.cs" />
     <Compile Include="$(Rpc)/Runtime/Fomoxa.Rpc/**/*.cs" />
     <Compile Include="$(Rpc)/Runtime/Directory/**/*.cs" />
     <Compile Include="$(Game)/Assets/Network/Models/**/*.cs" />

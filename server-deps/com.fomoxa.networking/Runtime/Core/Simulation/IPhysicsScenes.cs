@@ -9,6 +9,16 @@ namespace Fomoxa.Networking.Simulation
 
         void UnloadScene(NetworkScene scene);
 
+        IPhysicsWorld WorldOf(NetworkScene scene);
+
+        IPhysicsWorld2D WorldOf2D(NetworkScene scene);
+
+        INetworkEntity EntityOf(IPhysicsSimulation world, BodyHandle body);
+
+        void SetContactTracker(IPhysicsSimulation world, IContactTracker tracker);
+
+        void CollectTouching(IPhysicsSimulation world, BodyHandle body, int collider, List<BodyHandle> into);
+
         PhysicsBody AddBody(INetworkEntity entity, NetworkScene scene, in BodyDesc body);
 
         PhysicsBody2D AddBody2D(INetworkEntity entity, NetworkScene scene, in BodyDesc2D body);
