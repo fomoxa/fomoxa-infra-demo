@@ -68,23 +68,16 @@ Sửa giao diện: mở `.uxml` bằng UI Builder hoặc chỉnh `.uss`, không 
 
 ## Package
 
-Nhánh `server-api` dùng API server chưa phát hành, nên `Packages/manifest.json`
-trỏ tới checkout `unity` nằm cạnh repo này:
+`Packages/manifest.json` lấy package trực tiếp từ GitHub, không dùng đường dẫn local:
 
 ```json
-"com.fomoxa.networking": "file:../../../unity/com.fomoxa.networking",
-"com.fomoxa.rpc": "file:../../../unity/com.fomoxa.rpc"
+"com.fomoxa.networking": "https://github.com/fomoxa/com.fomoxa.networking.git#0.9.0",
+"com.fomoxa.rpc": "https://github.com/fomoxa/com.fomoxa.rpc.git#0.1.12"
 ```
 
-Bố cục cần có:
-
-```
-<thư mục cha>/
-  fomoxa-infra-demo/   repo này
-  unity/               repo unity, nhánh main
-```
-
-`scripts\sync-server-deps.ps1` đọc cùng đường dẫn đó khi chép source sang `server-deps/`.
+Unity clone về `Library/PackageCache/` và ghim đúng commit trong
+`Packages/packages-lock.json`. Máy cần có `git` trong PATH (máy này có 2.52.0).
+Đổi version chỉ cần sửa tag sau dấu `#` rồi để Unity resolve lại.
 
 ## Chạy đủ cụm: directory + gateway + backend + pod (P3/P4)
 
@@ -170,9 +163,10 @@ lấy từ `Generated/FomoxaPrefabs.cs`, nên client Unity join vào không cầ
 `StopOnSignal` tắt): pod mở cổng sau khi đăng ký với directory và xả kết nối ở
 `SIGTERM` đầu tiên.
 
-Source của 2 package Fomoxa được vendor vào `server-deps/` để build pod và image
-Docker không cần checkout `unity`. Sinh lại mỗi khi package ở `../unity` đổi hoặc
-sau khi Unity sinh lại `Assets/Network/Generated/`:
+Source của 2 package Fomoxa được vendor vào `server-deps/` vì đường dẫn thật
+(`Library/PackageCache/com.fomoxa.networking@<hash>`) có hash và bị gitignore.
+Sinh lại mỗi khi đổi version trong `Packages/manifest.json` hoặc sau khi Unity
+sinh lại `Assets/Network/Generated/`:
 
 ```powershell
 cd D:\Documents\fomoxa
