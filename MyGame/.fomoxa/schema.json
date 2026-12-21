@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "generator": "fomoxac 0.2.3",
-  "fingerprint": "sha256:28746994cb53dda8054eb6517e7aaca10fc82d2c627f9150a66b84c7a0023e1f",
-  "fingerprint_u64": "0x28746994CB53DDA8",
+  "fingerprint": "sha256:3923c0bab6550949923552bf1d0d81514567540f812c73c308de5882de0899a8",
+  "fingerprint_u64": "0x3923C0BAB6550949",
   "models": {
     "ActionResult": {
       "source": "Assets/Network/Models/Backend/Social.cs",
@@ -89,7 +89,7 @@
     },
     "AnimatorState": {
       "source": "FomoxaSystemModels/AnimatorState.cs",
-      "fingerprint": "sha256:994eaa2d09aa79148559694359042f6234d52c68c7efc0b0c2c2eaea56ee54a2",
+      "fingerprint": "sha256:d24dc92243ac137ba631cdd3025094151397e775566286f2368663677bd2843e",
       "codecs": [
         "net"
       ],
@@ -149,13 +149,20 @@
           "codecs": [
             "net"
           ]
+        },
+        {
+          "name": "LayerStarts",
+          "type": "Array<u8>",
+          "codecs": [
+            "net"
+          ]
         }
       ],
       "messages": {
         "net": {
           "id": "0x2CD9DD17",
-          "fingerprint": "sha256:946dea7480b40eb311c883b63d50dfe5b44739433bfe17780a05bbf5102edc27",
-          "fingerprint_u64": "0x946DEA7480B40EB3",
+          "fingerprint": "sha256:9050832b72e3eb957f2462d8f787fdb5509d0f1bf5001b1011bfa6bf30bd3915",
+          "fingerprint_u64": "0x9050832B72E3EB95",
           "prefixes": [
             "sha256:9826703d9c9bbc16e6f879d5e04bce9760f439d855ff190fbdc6c892165a0350",
             "sha256:20ef0fbac83667d566ea9fa30cbe7c2cc4e22d2d7683723cac102601410a85e2",
@@ -164,7 +171,8 @@
             "sha256:e88740426c6688e338bb01e1c2dfcb8b01b6cc358ff72b6fc942794b5519c767",
             "sha256:8c6d5efba2d77d6a483909299f2530998a4c45071885d56c7967a4719e655c8b",
             "sha256:fd8aa11eac526fbde95db014db6be6289129470c6457397f846bca0df4091e55",
-            "sha256:946dea7480b40eb311c883b63d50dfe5b44739433bfe17780a05bbf5102edc27"
+            "sha256:946dea7480b40eb311c883b63d50dfe5b44739433bfe17780a05bbf5102edc27",
+            "sha256:9050832b72e3eb957f2462d8f787fdb5509d0f1bf5001b1011bfa6bf30bd3915"
           ],
           "prefixes_u64": [
             "0x9826703D9C9BBC16",
@@ -174,7 +182,8 @@
             "0xE88740426C6688E3",
             "0x8C6D5EFBA2D77D6A",
             "0xFD8AA11EAC526FBD",
-            "0x946DEA7480B40EB3"
+            "0x946DEA7480B40EB3",
+            "0x9050832B72E3EB95"
           ],
           "fields": [
             {
@@ -208,6 +217,10 @@
             {
               "name": "LayerStates",
               "type": "Array<i32>"
+            },
+            {
+              "name": "LayerStarts",
+              "type": "Array<u8>"
             }
           ]
         }

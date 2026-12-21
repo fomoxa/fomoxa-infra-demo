@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generator": "fomoxac 0.2.3",
-  "schema_fingerprint": "sha256:28746994cb53dda8054eb6517e7aaca10fc82d2c627f9150a66b84c7a0023e1f",
+  "schema_fingerprint": "sha256:3923c0bab6550949923552bf1d0d81514567540f812c73c308de5882de0899a8",
   "sha256_of": "each file with its `// generated-at:` line emptied, so an unchanged schema keeps an unchanged digest",
   "sources": {
     "Assets/Network/Generated/StateModels/MoveInput.cs": {
@@ -351,8 +351,8 @@
           "path": "Assets/Network/Generated/AnimatorStateNetCodec.cs",
           "model": "AnimatorState",
           "codec": "net",
-          "fingerprint": "sha256:946dea7480b40eb311c883b63d50dfe5b44739433bfe17780a05bbf5102edc27",
-          "sha256": "1bf40ad270fdface8497672ba84bc90aa07df94792c6e4428e3d134e7f8ba6ce"
+          "fingerprint": "sha256:9050832b72e3eb957f2462d8f787fdb5509d0f1bf5001b1011bfa6bf30bd3915",
+          "sha256": "f70938a2db02d10e1d9e91a5172162fd6012db7d7b0b9110e84a34a944ed5785"
         }
       ]
     },
@@ -1090,12 +1090,12 @@
     {
       "path": "Assets/Network/Generated/Handshake.cs",
       "kind": "handshake",
-      "sha256": "6b9595d508d959417c19ab07f6086a31a11684966c08c7b054a7c9f8be2a8b3f"
+      "sha256": "c220c8a9a5a5bb4da07ed48879b15b89dbd28b4f90aeb9a233d6d24995acc1e8"
     },
     {
       "path": "Assets/Network/Generated/NetSchema.cs",
       "kind": "net_schema",
-      "sha256": "0d8b1b80b0977c2c3486b3e7164128cc0ad16365f41b0ee5c99d5e5eeea03154"
+      "sha256": "55816e9e2b93539406fd75823747c40bddf13f4f912e360e3e89d3e5f848c03f"
     }
   ]
 }
