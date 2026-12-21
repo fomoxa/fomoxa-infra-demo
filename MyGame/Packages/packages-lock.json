@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.fomoxa.networking": {
-      "version": "https://github.com/fomoxa/com.fomoxa.networking.git#0.11.0",
+      "version": "https://github.com/fomoxa/com.fomoxa.networking.git#0.11.1",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -10,14 +10,14 @@
         "com.unity.modules.physics": "1.0.0",
         "com.unity.modules.physics2d": "1.0.0"
       },
-      "hash": "8e2fafb92154196d22ea863ac828680bc3464c5d"
+      "hash": "5dba9358862d7811f9cb2d1362bb953c4464ab40"
     },
     "com.fomoxa.rpc": {
-      "version": "https://github.com/fomoxa/com.fomoxa.rpc.git#0.1.14",
+      "version": "https://github.com/fomoxa/com.fomoxa.rpc.git#0.1.15",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "c3454ecd5f26ebecbf635d1f12ce45ec930e0501"
+      "hash": "94c36b3dbbefaf39d4988b12c7ce521b95895a09"
     },
     "com.unity.multiplayer.center": {
       "version": "1.0.1",
