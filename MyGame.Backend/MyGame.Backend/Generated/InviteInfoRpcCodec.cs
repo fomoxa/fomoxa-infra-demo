@@ -5,8 +5,8 @@
 // model: InviteInfo
 // codec: rpc
 // fingerprint: sha256:87c7eca89afd8d1feba1b0061ace85ae311224c0c36b00b212a1894cba0f4f49
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:18:30Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -43,7 +43,7 @@ public static class InviteInfoRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

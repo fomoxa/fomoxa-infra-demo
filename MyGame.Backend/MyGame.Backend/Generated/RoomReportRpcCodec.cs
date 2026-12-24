@@ -5,8 +5,8 @@
 // model: RoomReport
 // codec: rpc
 // fingerprint: sha256:b3628a0a8267ac4748a81c794f2373d86795e9242903358123cf63f354a21e28
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T10:35:34Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -45,7 +45,7 @@ public static class RoomReportRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generator": "fomoxac 0.2.3",
-  "schema_fingerprint": "sha256:3923c0bab6550949923552bf1d0d81514567540f812c73c308de5882de0899a8",
+  "generator": "fomoxac 0.2.4",
+  "schema_fingerprint": "sha256:65f37a3ed0dc135aff9ced2d16435c65355b867fb8d58aa12f2ba79296720359",
   "sha256_of": "each file with its `// generated-at:` line emptied, so an unchanged schema keeps an unchanged digest",
   "sources": {
     "Assets/Network/Generated/StateModels/MoveInput.cs": {
@@ -14,7 +14,7 @@
           "model": "MoveInput",
           "codec": "net",
           "fingerprint": "sha256:2ea51d665a14a664f6e376dd3bc911522bb9d8e3415a9879d5dd35bb8976bd55",
-          "sha256": "7128259785edc841833cde08b673a71691b4031a68b4cada7ec94ac788196089"
+          "sha256": "ea59b38be8f21516c63c3590096f75341c2159d6eee03f84831832307b2efa9e"
         }
       ]
     },
@@ -32,35 +32,35 @@
           "model": "JoinRoomRequest",
           "codec": "rpc",
           "fingerprint": "sha256:daeafd90eb282cf1356dbe2f13f0f434449559b4a1da7bb0d005ddcbea8f8bb8",
-          "sha256": "24c2f8af6423a02f557c7e1f08fe22e7a99828aa9d2f87b10fbc473398806113"
+          "sha256": "149cd06c69525c17cc6bd7c17f229382f4144122988727b55a123d9d95da164c"
         },
         {
           "path": "Assets/Network/Generated/NoRoomForVersionRpcCodec.cs",
           "model": "NoRoomForVersion",
           "codec": "rpc",
           "fingerprint": "sha256:070f96f12081f464091d894a2dd09494685554ea0436fe7640fabaa10cdccc1a",
-          "sha256": "38d9bcae3672d5d2c93e5ecb96b7ca336702f5ecb669e51189a96f98f53771a3"
+          "sha256": "c7b01e8c26e721ddf660864688421862433f27f12784ba127b835fb7e42c3550"
         },
         {
           "path": "Assets/Network/Generated/PlayerLoginRpcCodec.cs",
           "model": "PlayerLogin",
           "codec": "rpc",
           "fingerprint": "sha256:7565bed2ac9898bf1f69f0bb883af5f141ac6fbc7e08b933088d038794b8a9d0",
-          "sha256": "b81d41e42c1f5be3db84d7f22592c3bb8c66ad9bb4aa349003fb1846198c8ab6"
+          "sha256": "b8f1c4eb9912b363b163f49e1efff9f59803890bcd1d30d11d4851cab71a4a98"
         },
         {
           "path": "Assets/Network/Generated/PlayerWelcomeRpcCodec.cs",
           "model": "PlayerWelcome",
           "codec": "rpc",
           "fingerprint": "sha256:73222329e5d27bc15e18ca1d724aae2c93fd11ec6b9c9ed62ba977a1ed308129",
-          "sha256": "2f76f4bd4a64bd0adfddd4fdd6b3bf5c226375a9743dc95380c61704164b922d"
+          "sha256": "610a1137e000636582c8eb5227fa489a61e9a01caa59b2e75b4955b5fe971871"
         },
         {
           "path": "Assets/Network/Generated/RoomTicketRpcCodec.cs",
           "model": "RoomTicket",
           "codec": "rpc",
           "fingerprint": "sha256:af29031b611a669f133f20b4d60829d8c714a49df17c4533a978e6a5005c6926",
-          "sha256": "cfb9198c449973793133550ff32f8cf6c293f7694fa0cbb7b17b6a7f8e7d0401"
+          "sha256": "0e977944f5b6650b662443798da5031086d581e2467f8878f83747ac03ad27c0"
         }
       ]
     },
@@ -75,14 +75,14 @@
           "model": "PodLogin",
           "codec": "rpc",
           "fingerprint": "sha256:c505bec161a941afff6e03640b962c6440f60750529e78f6c2bc9502a12fcf17",
-          "sha256": "16bd3e73c91e7ac690b0ec1338aef420c0b13d56ba4c92683928d2ee5b842c98"
+          "sha256": "3ebc2b3eea165ec390a0446f44f3acae40c3d63686a571851712066f6b7556cd"
         },
         {
           "path": "Assets/Network/Generated/TransferPlayerRequestRpcCodec.cs",
           "model": "TransferPlayerRequest",
           "codec": "rpc",
           "fingerprint": "sha256:72c6e29eb93ecbbeb8fedaf89be432f3021182248c29abb2993588df1e4a708b",
-          "sha256": "50b66de77c4f7ed935955c578f0cfcbc3bc5b0380ad17230279ba3b563bfec1f"
+          "sha256": "832aec2b8049ed53a7ecb5b7de5ab67b3348965a41b49c1529261149ca1b3347"
         }
       ]
     },
@@ -102,49 +102,49 @@
           "model": "ListRoomsRequest",
           "codec": "rpc",
           "fingerprint": "sha256:ec0077b09426fb42e92c7c22915d30e78c0dcc4e31c29b5ea8ef0203e2aa343b",
-          "sha256": "c1dbbbc36bb8cb2f76ab46eaebc1d479737c21a024e438f85cc6a79a36a07ac4"
+          "sha256": "3e64481e786703bce65990b95160f41c91383d160334bc3756462231a178069b"
         },
         {
           "path": "Assets/Network/Generated/OnlineListRpcCodec.cs",
           "model": "OnlineList",
           "codec": "rpc",
           "fingerprint": "sha256:ee801c3d48e7979fad129b506b5589e732909f2be67e74881eb29c5d4f13733b",
-          "sha256": "d40b2da8f8e69e01cad1bd557e056027bb94826a9300067c9b3b189c7b89a59d"
+          "sha256": "7951304f1101615462eb51d1079caaa2fc75892f783626bc2dd29ba4d00a96c3"
         },
         {
           "path": "Assets/Network/Generated/OnlinePlayerRpcCodec.cs",
           "model": "OnlinePlayer",
           "codec": "rpc",
           "fingerprint": "sha256:5b7244e41b6b4b9628ff9c32e1111d4aded65c91754eeb2d05e2c9473a813485",
-          "sha256": "b9bd19454c0b13496a5878e2181ddea33d926661782df72f5f29d6b9d7932c30"
+          "sha256": "f834759dee5980836644e05e0f898a8f8a49e95431cb08b23e5b1f172ec5147e"
         },
         {
           "path": "Assets/Network/Generated/PresenceRequestRpcCodec.cs",
           "model": "PresenceRequest",
           "codec": "rpc",
           "fingerprint": "sha256:ac2607026f066a879b28ac59d48e5d997df1e116b8cc1420bccc85f8855e77d7",
-          "sha256": "eae874bf901e648e9a9ce6ade8681a9807510a4324e1c8b888a83999e316ae75"
+          "sha256": "26bf0fd69ba9a87f0b6e2603088995c371379a01973beae63ed9b5dcffc42a9a"
         },
         {
           "path": "Assets/Network/Generated/RoomInfoRpcCodec.cs",
           "model": "RoomInfo",
           "codec": "rpc",
           "fingerprint": "sha256:7c4e85165a0556202a93bf639f3e703a5c9efd4b17b24f8da977557ffcc44cd7",
-          "sha256": "e7df74e488c111b2acd049b0e6e985931db84cf7a2f0fd3a12d82e37c63ed9a9"
+          "sha256": "e67bdd5a585d447b2ebadcc9f80163aec6de247a32587d5ef904995aecd9188e"
         },
         {
           "path": "Assets/Network/Generated/RoomListRpcCodec.cs",
           "model": "RoomList",
           "codec": "rpc",
           "fingerprint": "sha256:ca2d0b231c774fba60907bd314b9946cee65822477d79d95e8826e47d42b5adf",
-          "sha256": "8766eb77fdd87ec1a865fec0198a00017fcf0ae2d2bd8ba8ee69582a835dbf5e"
+          "sha256": "901992b259c8a2d081558ff5b0e807da108d47c92df29b8720a629318f81e0bd"
         },
         {
           "path": "Assets/Network/Generated/RoomReportRpcCodec.cs",
           "model": "RoomReport",
           "codec": "rpc",
           "fingerprint": "sha256:b3628a0a8267ac4748a81c794f2373d86795e9242903358123cf63f354a21e28",
-          "sha256": "08f10744123f49125b2a9d2d1af2a3d6e34d8bce938b63d53e3460067d0fa3c8"
+          "sha256": "bd4e65623cce41066a8565ef57435e852f64cac681dfef073828691c600ce3e7"
         }
       ]
     },
@@ -173,112 +173,112 @@
           "model": "ActionResult",
           "codec": "rpc",
           "fingerprint": "sha256:094512b7e565b4dca141626efbfac354411e22f2133229719fd941e6a6fce457",
-          "sha256": "43e7d841887938cea72461f99ac2e85065309aa6c7e2b43701686c1241d2b17a"
+          "sha256": "26ec03e9e352ee853d2706d45df9b24d091953795efde31f220be50b104982b6"
         },
         {
           "path": "Assets/Network/Generated/ChangePasswordRequestRpcCodec.cs",
           "model": "ChangePasswordRequest",
           "codec": "rpc",
           "fingerprint": "sha256:392339e55a079c5315cb9721536abf356a9ba34650f12f0676b055c171a12ee7",
-          "sha256": "09b79442214a6d531624b4636121bd5ce8c4afed84bbd40c8077d54d18e9d9dd"
+          "sha256": "21f2f16eef74ee9ba371ca2288a65e7622a0c7fc286d204477c14374a0ae1909"
         },
         {
           "path": "Assets/Network/Generated/FriendActionRequestRpcCodec.cs",
           "model": "FriendActionRequest",
           "codec": "rpc",
           "fingerprint": "sha256:e49f77cae5730e5d2d14be2e6ad4b0d99cb4687d7f0f0f3b2c74e7422bb247ca",
-          "sha256": "5ca677e8eb2abdfb1cda935a08d90b858b388b47d8c4786b1acf9516d761aea1"
+          "sha256": "37a5d2e6e031fc5bffd457bf209900fda3adefc5afd04793786d081ea81608d2"
         },
         {
           "path": "Assets/Network/Generated/FriendInfoRpcCodec.cs",
           "model": "FriendInfo",
           "codec": "rpc",
           "fingerprint": "sha256:24edf656fba7a124619ff36e9500bde5aaa01302882f348b0f5bd0038306c157",
-          "sha256": "9f8721a5ec9c7c324d8037fba5a974800b3e17ea119947011a795ae4aac65dae"
+          "sha256": "fafc7b2fb2a865b8dbe00c6afcaba3045926ee2d9b1037256f173fb1c8707be6"
         },
         {
           "path": "Assets/Network/Generated/InviteInfoRpcCodec.cs",
           "model": "InviteInfo",
           "codec": "rpc",
           "fingerprint": "sha256:87c7eca89afd8d1feba1b0061ace85ae311224c0c36b00b212a1894cba0f4f49",
-          "sha256": "eae2deb14d50ee3cc80ccb684880c8c5cc7b34a544e7ea4a41e849c8f21cbd2c"
+          "sha256": "14715be8804b92555330f75afca50e011a90070958d2aacc36be6e8fcdfbe04f"
         },
         {
           "path": "Assets/Network/Generated/InviteRequestRpcCodec.cs",
           "model": "InviteRequest",
           "codec": "rpc",
           "fingerprint": "sha256:86808c8435b040aef4f05c02c6e7a40a9dbf81c75ab228dd7eea32c8ccc45bf7",
-          "sha256": "492b61e155ccf8962b0c727f1fe94591e8d1b2f072dd20059efcd73f244506a5"
+          "sha256": "5b4e19637f7ed43603ea75023ed21afb267c56cfaa80bf0c4d67323cb2743382"
         },
         {
           "path": "Assets/Network/Generated/PlayerProfileRpcCodec.cs",
           "model": "PlayerProfile",
           "codec": "rpc",
           "fingerprint": "sha256:44d7004fd9b1837422966bffd4691d448b4a59038c2f5ba33a5b1b1006065ddf",
-          "sha256": "4267fd7c52261e5cdeeaf957439c9304180b8b99b7a391cf273e16b14764fba5"
+          "sha256": "1d476eb035b77db392c47a6ad10c0f40ab76e1de8a102540dc494ad8173d4cb9"
         },
         {
           "path": "Assets/Network/Generated/PodScoreRpcCodec.cs",
           "model": "PodScore",
           "codec": "rpc",
           "fingerprint": "sha256:aeb25409cfb9f9d63ad2f660fab0fcecad8d65f9ede78f039e46b7da35635ffb",
-          "sha256": "1d7415e80d3125ab2f523aedbd7c8b5abc92b84bc2eab77d4e9dea439b1bb7d3"
+          "sha256": "141c00a563013b5d8ddbd8a4fabd6a4d0a1d282bb4e416e2a28fb191486f6e10"
         },
         {
           "path": "Assets/Network/Generated/ProfileRequestRpcCodec.cs",
           "model": "ProfileRequest",
           "codec": "rpc",
           "fingerprint": "sha256:886d7cdb2761e337a8afd65f6d9d9dc832055f435679d3c5db1e9d5a5a7ef4b1",
-          "sha256": "15a15522ad74e35d253b373717bff8f8d3e3094480e1e61d8353471a9dd17aed"
+          "sha256": "d1f97dae9a6e0b3702bd342b7264732fa1ad8a5f422318465ee8963e30462ba2"
         },
         {
           "path": "Assets/Network/Generated/RecoveryCodeRequestRpcCodec.cs",
           "model": "RecoveryCodeRequest",
           "codec": "rpc",
           "fingerprint": "sha256:c2f2e811caac6b1a5804fd7b70602017d693f55be25a54f6aab83f4db74f767d",
-          "sha256": "86b46e375328786fb80d29fe0748d729778b519dc06e979be520a46d01488829"
+          "sha256": "304bc83463ffb97aae3fdb40955f42aa17b4ae326162788d1a155c47350d5335"
         },
         {
           "path": "Assets/Network/Generated/ScoreEntryRpcCodec.cs",
           "model": "ScoreEntry",
           "codec": "rpc",
           "fingerprint": "sha256:e3e347903564b1960ad70d6b88ec6338ccb220585832f22c35ef6f60958a6385",
-          "sha256": "0cce6b41e7e1acbeda1280fe4877eaafed8ebb905693b762968ebcdc3d63d728"
+          "sha256": "10fb26ef3c4787490b53264f46238975b05605af32f8c1a8b48cb137af353e17"
         },
         {
           "path": "Assets/Network/Generated/ScoreReportRpcCodec.cs",
           "model": "ScoreReport",
           "codec": "rpc",
           "fingerprint": "sha256:70d5d11d3eca69a15b86d9350636b8ddd187065a441d4dd1d716f80cf741f903",
-          "sha256": "a09284af29b197709bcd37f57d59c6b4cbafe67c4f4eed337bd2e49c6f37778b"
+          "sha256": "b2ea6645bcae2e1159d30bfe2e77931d4abefa96d71779e4d98501e9c5a32b79"
         },
         {
           "path": "Assets/Network/Generated/ScoreboardRequestRpcCodec.cs",
           "model": "ScoreboardRequest",
           "codec": "rpc",
           "fingerprint": "sha256:1b72a38d98a0ca20917edb2dae113990dcbb3c46adf76bb6cc051504b500c1d3",
-          "sha256": "373f948bf027a1369396264f821f5f639761142edadd65c89dd185d6a230028e"
+          "sha256": "a5441287f1513a16e3336f7522ed57d41b392929428a3aa8e828c3fc855c68d5"
         },
         {
           "path": "Assets/Network/Generated/ScoreboardStateRpcCodec.cs",
           "model": "ScoreboardState",
           "codec": "rpc",
           "fingerprint": "sha256:5753f1678f612d2a2d34aaf0f576f6004ca73ab301f3a85eb5f91ec6a97b49cb",
-          "sha256": "4eef94fe58905f22dd1b7a69b7fcf221d55d360c42e3fc0b1357615d8eda265d"
+          "sha256": "c241b997fec6ca2d1f9c9ded4de3ef166ec742e0a1633232465c86fb23c6e113"
         },
         {
           "path": "Assets/Network/Generated/SocialRequestRpcCodec.cs",
           "model": "SocialRequest",
           "codec": "rpc",
           "fingerprint": "sha256:d8e3bcf428b7612df350b60eefc6f24443116c69161462210ad995dd8791d21c",
-          "sha256": "1225be01b8503aa0788f8f4d64108d30acdaff34682c4ffa4561605d5e2192df"
+          "sha256": "84e6fe11f44f902a0c25b5bdc5a8a7397a652940b803e20f7c26ed1a10db1633"
         },
         {
           "path": "Assets/Network/Generated/SocialStateRpcCodec.cs",
           "model": "SocialState",
           "codec": "rpc",
           "fingerprint": "sha256:b141d03acf71241a86e9075c97f5dc615ca9bbd04c8c15b065bc4f01ee6149dc",
-          "sha256": "57f715ce0efc43086f7dac827198fa6d1f2ea2459ad5d98903ca219ba5f38a2f"
+          "sha256": "f851dbbaf5d58bd642b6a8ab8d51faaad7b28f45f9bdf2bb7b0b12685bcbb1d2"
         }
       ]
     },
@@ -296,35 +296,35 @@
           "model": "FRpcCtx",
           "codec": "rpc",
           "fingerprint": "sha256:0e639d9a7ba779ae8c6ecbd3eab9df46fa1c8777022f6f4dc1a9a310a786b8de",
-          "sha256": "97875c442399a4020a11b52188c72f70d33b17d8403d6b4218254c7066010827"
+          "sha256": "be03655a60f016006e34737018fed984761fbc2c8f70fab503e43de278ba99bf"
         },
         {
           "path": "Assets/Network/Generated/FRpcErrorRpcCodec.cs",
           "model": "FRpcError",
           "codec": "rpc",
           "fingerprint": "sha256:d52ba5dd04c646124e63d5f67b9ecb74ac50cd4a9c68a248bb80d2c704a7658f",
-          "sha256": "e9a58e78cac07231e328fe4e69b26f22c80494f75b36e00d551ce6e3145a7c56"
+          "sha256": "a533ac73a4964c2aee9bf939a2646f02cfafac9b5428bdc1ec25ab577ee7f0a9"
         },
         {
           "path": "Assets/Network/Generated/FRpcHealthRequestRpcCodec.cs",
           "model": "FRpcHealthRequest",
           "codec": "rpc",
           "fingerprint": "sha256:39fb89f8eb3207c74c1cfb92868f0bf57173898081fd777c69872c8eb3a77eed",
-          "sha256": "6da2f91ec0a3ec7050244d600330bac50489c39fb6206b497c8bef7305bd4818"
+          "sha256": "c06527704dbec12d5e85bf143ae52a7d28ddc1412a37cd707d023e48c62dc7c2"
         },
         {
           "path": "Assets/Network/Generated/FRpcHealthResponseRpcCodec.cs",
           "model": "FRpcHealthResponse",
           "codec": "rpc",
           "fingerprint": "sha256:26b2049d771cfbee1624ff91ac2e23f8e0fcbd76dc9e772db11d278e27d2bb99",
-          "sha256": "b9d40319109454784b9ffe93604b6801f9d0c14f8232a14729ed45659c177465"
+          "sha256": "09937c3cf1eae41937d99bbf4e4b5b78b882177403d21545fc11fa5559a38496"
         },
         {
           "path": "Assets/Network/Generated/FRpcVoidRpcCodec.cs",
           "model": "FRpcVoid",
           "codec": "rpc",
           "fingerprint": "sha256:2b58fe10f955c83386b3b377b64aa08e695dc84d012a391c80da151205c7bac4",
-          "sha256": "2439a4b0ddf70bf52db13eeaf3696df49d203b4cc028b5a9ed8ec2321b07584f"
+          "sha256": "008f0bab7cdc1b54196065624034df769c8db258e083cd675838d8ff9950c305"
         }
       ]
     },
@@ -338,7 +338,7 @@
           "model": "AnimatorAuthority",
           "codec": "net",
           "fingerprint": "sha256:c56a81c7d8beff7c729ccdb449dbd2308ea5602bc9e1590e39044200b4481375",
-          "sha256": "25e2b8b984c76386279f8d3e60cf2e10b2edb31f96413bb85e8c37a6ca245287"
+          "sha256": "53adbeb25490efc48ebcd4c7578bbf22d112b52d7d2b6b5ae1fc35f53af1085b"
         }
       ]
     },
@@ -352,7 +352,7 @@
           "model": "AnimatorState",
           "codec": "net",
           "fingerprint": "sha256:9050832b72e3eb957f2462d8f787fdb5509d0f1bf5001b1011bfa6bf30bd3915",
-          "sha256": "f70938a2db02d10e1d9e91a5172162fd6012db7d7b0b9110e84a34a944ed5785"
+          "sha256": "555a20c5eb1c3e2b51c7c87271703fbd760a57feb2824452c6ee7fed0e2665e1"
         }
       ]
     },
@@ -366,7 +366,7 @@
           "model": "CollectionChanges",
           "codec": "net",
           "fingerprint": "sha256:778cc5b9ff4b77392641fd2814d7460b9b1d74dd8688bff019bf3c140a2d395c",
-          "sha256": "aa328467a66e3593a7d5ec0f8f427b0136cbc8d2fc4c7d12d038e659af2d7bea"
+          "sha256": "3eefa46a2f273afd53b5b15ab82818de8754e78477ae14d103f9ee5a3a847eb9"
         }
       ]
     },
@@ -381,14 +381,14 @@
           "model": "CollectionContent",
           "codec": "net",
           "fingerprint": "sha256:5034597a0ca7acad2b6d7c70d2fb928b789990af6b74f8dc7b48d03d50b80822",
-          "sha256": "23e910f85f6cdb8f90c67cd147016a1fcc290e6f5fed5d5450c195f3ece67597"
+          "sha256": "d34543ce896ab466bddb326200afc6c036f5735df1d4a963a9afbee493ffa923"
         },
         {
           "path": "Assets/Network/Generated/CollectionContentsNetCodec.cs",
           "model": "CollectionContents",
           "codec": "net",
           "fingerprint": "sha256:00e656e9699ab4a788432b156a3c87eeeb546c4b3512d41a8b3a8a70a4a4300d",
-          "sha256": "a9436d6cf49dccb67191b1f7ee7ccfceda02412269ac491ac0dc1212ea31b0b3"
+          "sha256": "defe6360c748b4dc778b6aadb00d7d4a89206eb8a807e02457c0af36069d6ad2"
         }
       ]
     },
@@ -402,7 +402,7 @@
           "model": "CollectionResync",
           "codec": "net",
           "fingerprint": "sha256:92cd01c58ecea127454104b838be47780827bb1bb8afba2446305abd08557236",
-          "sha256": "8aae700001e1588fb95713c3304aaf9be275699f8dd4214120c092b8b151c4ee"
+          "sha256": "e3d2ccc2f08e9c8900f037fe77d2b1eda9003b69a63cd5f376a77b28812ae618"
         }
       ]
     },
@@ -427,84 +427,84 @@
           "model": "BoolValue",
           "codec": "net",
           "fingerprint": "sha256:f6751f5012cb8ec6a6f3d6fef90ff79652a6c3c6e68337d95a8c2de60eaad3f4",
-          "sha256": "7a3c80a753cb8cf1aa525277642319f7c33aaee97decaa87906156216dff0de0"
+          "sha256": "b950fc5021572f3fb93b71bb401c24fcd587e8646f1dbf53031bf74ab01bbee1"
         },
         {
           "path": "Assets/Network/Generated/F32ValueNetCodec.cs",
           "model": "F32Value",
           "codec": "net",
           "fingerprint": "sha256:a5c2697936f8585b91db3ecb36c8a6893d8e41349a5ea9b9fafccb63f85e9dd4",
-          "sha256": "3604da59ec6c361dc093bb7502bc6231cd2c6e76737d49c463ef10cd723a651b"
+          "sha256": "afd51cb514fd3f938eee60f461f10bf79ef6ae93a72527a767fcbf15d0f39fc2"
         },
         {
           "path": "Assets/Network/Generated/F64ValueNetCodec.cs",
           "model": "F64Value",
           "codec": "net",
           "fingerprint": "sha256:46bcb9a14ee05a47c1cab11c5a7dfd2598f3cdc4ac62bc876ab090101821e4af",
-          "sha256": "bb11dd762978de12f6ef6393d0e79177533fcba32a74fbd173bd10061418d602"
+          "sha256": "bec7e78e77ab848f617e9ce2ef826f6fd85fa9a4a8cc6df12924f92688436d83"
         },
         {
           "path": "Assets/Network/Generated/I16ValueNetCodec.cs",
           "model": "I16Value",
           "codec": "net",
           "fingerprint": "sha256:39e644fc448a1ec9b59fcba10263277096a4d758fa6ef06c4c2397328c9cf6c3",
-          "sha256": "f9e7abf6dab36cdc84e924bf925ab6ccdee97376d34c6d213adcbd16191fb370"
+          "sha256": "5abc376dfaac543fa6b49d76b89d230f46c4a400c74cbc3bd4631f78fdd74fd5"
         },
         {
           "path": "Assets/Network/Generated/I32ValueNetCodec.cs",
           "model": "I32Value",
           "codec": "net",
           "fingerprint": "sha256:34f409d3dda1ed14c17d3a0ef7f69ee8fae594a4880fb39d039981ae2006c953",
-          "sha256": "1d83ca44eba21e6a092f4ec0606b86f41306804fcffababb4c4455242834f278"
+          "sha256": "f3f71c07c60a8db0247c25d72fbce02550628b6fb7e6241a8e661416889b420a"
         },
         {
           "path": "Assets/Network/Generated/I64ValueNetCodec.cs",
           "model": "I64Value",
           "codec": "net",
           "fingerprint": "sha256:217656529e222e394f055b2df03e964bd6505d51d7f7bc59a9e73a156593e3ba",
-          "sha256": "e9a0d43524f7c4c8762287af59f0b8dc829a9d9bc06385b936d6f5bc8474c7b4"
+          "sha256": "c5805459b0b68dfa7e9fb35d087d7719ff89c90bb8c7a8d08ff65c4216dacc12"
         },
         {
           "path": "Assets/Network/Generated/I8ValueNetCodec.cs",
           "model": "I8Value",
           "codec": "net",
           "fingerprint": "sha256:83826193fa462004b2d995d77e772d366399eb6f03403d78029e1130fab1d5c3",
-          "sha256": "d2e2d9f997b2e5f4cd494fde518d00b7b61b009536c017cdef629908f9f74ce9"
+          "sha256": "4f77f857739f471dcf0e2d2c47ee401b4c6d281688c00451eecfbabd05a9a46e"
         },
         {
           "path": "Assets/Network/Generated/StringValueNetCodec.cs",
           "model": "StringValue",
           "codec": "net",
           "fingerprint": "sha256:b2f90c6b022a24b4a437eae2ab2747cab992abf7716fa17d76af57a6ddc8f656",
-          "sha256": "c4d34360a6a0d69672303a59f57bf4a27ffafcb466deca44f35f94d0ec05294b"
+          "sha256": "c9c17ac60d4167d760cda951bfa2698890cf1903f098347d0b126d26c56a7383"
         },
         {
           "path": "Assets/Network/Generated/U16ValueNetCodec.cs",
           "model": "U16Value",
           "codec": "net",
           "fingerprint": "sha256:249692c4d9afd5c73f1c60f4def5895961718b6bd95bfb285b4c8aa218b6758f",
-          "sha256": "a4c77bf3b3e481b118978c543fa2d73e11715d4d353a17a2f8a9ee5c218f3477"
+          "sha256": "6dc876fa1cf01884982162f83dd7baf8d0f0465cecfd1f5f18ef39caf7f8ab60"
         },
         {
           "path": "Assets/Network/Generated/U32ValueNetCodec.cs",
           "model": "U32Value",
           "codec": "net",
           "fingerprint": "sha256:d9d0cc7362650f7dd609e8c8f9e598ee8156028c7e6e67e00da7b63b23792a68",
-          "sha256": "35db6d61b1526cb2f495323d33da986c4c6fdb3a070e01788a7717535321e3de"
+          "sha256": "db8b7790f3e1e9f728d098b81532f11bc79202629286ca21ca56ae89f562171c"
         },
         {
           "path": "Assets/Network/Generated/U64ValueNetCodec.cs",
           "model": "U64Value",
           "codec": "net",
           "fingerprint": "sha256:2c50b8b30317189e63b92f643e2bcfe586f36c8236c0b2e1a2633942bbed83dd",
-          "sha256": "7b3a07208d63421db8668cedec5619fd2fa303edf6193a8dd6f5ad8474c7b1df"
+          "sha256": "e8d38aace065164e20c8fcf83f205dd1a86bf9f494243cae655d069c03dd92ec"
         },
         {
           "path": "Assets/Network/Generated/U8ValueNetCodec.cs",
           "model": "U8Value",
           "codec": "net",
           "fingerprint": "sha256:414ba260fe687b338166412dfef3f2fd86c1529ab85f0e6e850e73368cd7f65b",
-          "sha256": "4e25cbd628d09ac7a900573ad590a3e3626aede252428ab735e5d466af61a6c9"
+          "sha256": "199e117d40a9ca4d83891fbfa0df54a24b486a33f9cf050643dc876b6982e7f2"
         }
       ]
     },
@@ -518,7 +518,7 @@
           "model": "ConnectToken",
           "codec": "net",
           "fingerprint": "sha256:6f09034f66b2d8cc38188f647d5a5b8a626644b0093e835b4bd9fae5a992c1f9",
-          "sha256": "e0e5893b25cadb15e3c8b5e64a89ed310fc9656947774d97964d110592a17e86"
+          "sha256": "711cd6ede10d2514d1496517868f757071cf3ad2e64703fe3958acaec579a57f"
         }
       ]
     },
@@ -532,7 +532,7 @@
           "model": "ConnectTokenSecret",
           "codec": "net",
           "fingerprint": "sha256:0c607b2e36c3881160b6c9a605b58b1ce927942706863fc88f5fdcc3cf6fb0ec",
-          "sha256": "022766d82a8f1e25dd85cbedf7f2c018260c019df411cce9d5551b658ca6c495"
+          "sha256": "6d33799e6bf5ba56fc66b4f651123917946b0087f9d3537b761d026af6a6991f"
         }
       ]
     },
@@ -546,7 +546,7 @@
           "model": "ConnectionGrant",
           "codec": "net",
           "fingerprint": "sha256:04bcd6e8c0c4cdb2ba61b71da51ab2804f5d979073c6bed54c8cbd136029297f",
-          "sha256": "5bb5d8d10c9c41e9c0cd5f79ce9ea28abceb6317804b79df22152f371b523c31"
+          "sha256": "fd0bf7c54c1846f01e9b489f41e21693c17e0dec2c4dc66006c58ee190077907"
         }
       ]
     },
@@ -560,7 +560,7 @@
           "model": "FragmentPart",
           "codec": "net",
           "fingerprint": "sha256:b56c76e7e9461508d9857285adcdaafeb1368f34e9797e0436e4703c9f462b61",
-          "sha256": "7cc39dc10a1c4e499e3b41c76213f2d32c62a0ec847ae63b4a329cb1c58b341c"
+          "sha256": "d874290a83873f9c0a29a64f38217ec963a4aeb7bb375a61b4957776e8da5571"
         }
       ]
     },
@@ -574,7 +574,7 @@
           "model": "FragmentStart",
           "codec": "net",
           "fingerprint": "sha256:f3f3d65e5a07559896ff6837f6ad6f4319005e610a09edbb9340f8f8d50732b6",
-          "sha256": "aae263b2a362c90c2e39ee048d41639aea17a93cc20230c4ee9577866e252066"
+          "sha256": "f6dba51f136898510783ad127096e1f486208b21cb1490e220a38effff25440b"
         }
       ]
     },
@@ -588,7 +588,7 @@
           "model": "InputFrames",
           "codec": "net",
           "fingerprint": "sha256:0ff27abfb43d4c62327a56de5389c6b43bc9fc74a24bc97c3711b8790e3bb2ce",
-          "sha256": "7ce8220c4537a3899fd44d3dbcd24201817160cbe0d09fd08824a0d4676624fc"
+          "sha256": "edd5b756d93639fd4978e2139b980fd92ddda40c6ebc5ea3d12cf1562464ece1"
         }
       ]
     },
@@ -602,7 +602,7 @@
           "model": "LocalPeer",
           "codec": "net",
           "fingerprint": "sha256:a5d4734ef76f4dfcd539619779903f7f48d2208ba688bd33f635827c3134aa6b",
-          "sha256": "7ab3a34d2f85ff0f919d216a46f309a5653b262e1785b880cd12868ea891604f"
+          "sha256": "dc8781e76817cec05edad21fe86d1cb2a906814806e94cd3469f6b8dbc064e23"
         }
       ]
     },
@@ -617,14 +617,14 @@
           "model": "BundleEntry",
           "codec": "net",
           "fingerprint": "sha256:9adca46177a3570704e3f058abe3ca6e851391cbc460bb7ffa402ec69b68ba34",
-          "sha256": "397d3e03fa5eb111dc5aa70fe911271555b61d160d63b20658f5b5a4dee02803"
+          "sha256": "1484e9784900b0d41b8d4fa5a509290cc65b55810429a11a3ed42e12bf2513ea"
         },
         {
           "path": "Assets/Network/Generated/MessageBundleNetCodec.cs",
           "model": "MessageBundle",
           "codec": "net",
           "fingerprint": "sha256:50cb0322cc54be41084fafb314ee2f3967b6d8b73cf2b231e61afbd04e5a1483",
-          "sha256": "80de59a134ed9ef7c6346087834563c5f3387ea911d1b4b97e63404545207ab6"
+          "sha256": "3c0a7e9141ad2ab70a4486db9221db6d4743b20fbeac39893595e1b46fc76901"
         }
       ]
     },
@@ -638,7 +638,7 @@
           "model": "ObjectDespawn",
           "codec": "net",
           "fingerprint": "sha256:dda307de04ef42963af9d005df6c7c526963d968a3bd55d8fa62d9e0119732f4",
-          "sha256": "7d49185102a77e4c6a16c10c45656c8242098eaf4708db6c81fa9ca3ffadf732"
+          "sha256": "c579a1ef58a4528dea90f23f37708332a9c0263cdf56d946174fbaf015ecff4d"
         }
       ]
     },
@@ -652,7 +652,21 @@
           "model": "ObjectFrame",
           "codec": "net",
           "fingerprint": "sha256:61114d4c33a1f7c7b75c5284d477be85f522aba7fb346140ba8b30d11224f063",
-          "sha256": "93bbb1c76ed190ee44ff90a975c7666f137ee3c25d9b32e335541545cacec7ef"
+          "sha256": "15b549d299b1160c889d3b579070eaf1e5e58f3ab1c5a1f93dda4b13e08de94e"
+        }
+      ]
+    },
+    "FomoxaSystemModels/ObjectIdGrant.cs": {
+      "models": [
+        "ObjectIdGrant"
+      ],
+      "outputs": [
+        {
+          "path": "Assets/Network/Generated/ObjectIdGrantNetCodec.cs",
+          "model": "ObjectIdGrant",
+          "codec": "net",
+          "fingerprint": "sha256:32602885da634e8d10c676f66510b5589a8c81dbbd3ca504e7cfdfe67d68a78f",
+          "sha256": "211d9ac75a43a68a3cae315c59bade9e6adc71449587dfa141cd42d18ffccf0d"
         }
       ]
     },
@@ -666,7 +680,7 @@
           "model": "ObjectNestedSpawn",
           "codec": "net",
           "fingerprint": "sha256:6321054379aa8f45017a204871c3d137d91aff485e4258746111ce57fdc179ac",
-          "sha256": "511d5649c78ce71facdd07778da849eb5e0bd856dccb739d6961253b0175ac91"
+          "sha256": "3a72d8d0ba62f39cc424755dcff0503b3fcc46062bdfc05e1d2cba00a38606f7"
         }
       ]
     },
@@ -680,7 +694,7 @@
           "model": "ObjectOwnerChange",
           "codec": "net",
           "fingerprint": "sha256:6969477015076f2070dcb0d332dc0aae89d969b5c577d6b142d8b026020ccdb2",
-          "sha256": "871318a836dd98ee94ed2659e0348d8a4c8edfc687181bd373c193268201d62e"
+          "sha256": "c161aa42fb0d18e3c2b9eb75221b067133fe29ee8f3d384ced37c7c0438ee853"
         }
       ]
     },
@@ -694,7 +708,7 @@
           "model": "ObjectParentChange",
           "codec": "net",
           "fingerprint": "sha256:64074fd00a3f75d8f8ba0e0acf4405a498cc7beeb4ce2520cfcc48b6c9b7cbd0",
-          "sha256": "aa89bfffd86bcab27e8b0d83e562129a4b220377803c6c27e129c52fce32dc61"
+          "sha256": "c68b0682b27449aac259c917bc532b9cbf4b1b5d698024e6a51d3a3dc54aa68f"
         }
       ]
     },
@@ -708,7 +722,7 @@
           "model": "ObjectSceneMove",
           "codec": "net",
           "fingerprint": "sha256:8948d8ee1bae70db403c5ca940e01fa517b9ca5fe49dd65ff6a7c8a5ab16ee11",
-          "sha256": "247c91783132fd92dabc749883934b1991ccf75180dac1ef32c1544b5830c6fd"
+          "sha256": "9b96df92d40b5c791ec17e250d8899899c3268c0b49fc3b4d1dadf1da2e95498"
         }
       ]
     },
@@ -722,7 +736,7 @@
           "model": "ObjectSceneSpawn",
           "codec": "net",
           "fingerprint": "sha256:f5b99139b33cbb23409e3190d03f0ffdfad549647a5b42870667b8f8dbef5c55",
-          "sha256": "514f0627e890fbd7a5051ec8af5b0c24551d03835ca9c5d0adeaa7256f1677ef"
+          "sha256": "52d060a05f7e756cf296c4fa9e1cd006f45b63b882e93c64f374a3d0fae96954"
         }
       ]
     },
@@ -736,7 +750,35 @@
           "model": "ObjectSpawn",
           "codec": "net",
           "fingerprint": "sha256:96033e55160e453db72b79fc303a415dac74fcbdeac3baf8a28972ede251ea42",
-          "sha256": "76a35fed544791eeb942fa609656f919338d067562972a96ccc91f34484804ed"
+          "sha256": "f773ce643051dcde8fe9dc56e907b5c699065c07e59fa13941401896ae95cc25"
+        }
+      ]
+    },
+    "FomoxaSystemModels/OwnershipAnswer.cs": {
+      "models": [
+        "OwnershipAnswer"
+      ],
+      "outputs": [
+        {
+          "path": "Assets/Network/Generated/OwnershipAnswerNetCodec.cs",
+          "model": "OwnershipAnswer",
+          "codec": "net",
+          "fingerprint": "sha256:07961e27aabd65132d75ff40cc4aa4c8051abda8dba20521336c4303c55fbdfb",
+          "sha256": "21d18737b415cb611127f09d65943d5ee2163ffff00687bb278739be9e44b440"
+        }
+      ]
+    },
+    "FomoxaSystemModels/OwnershipRequest.cs": {
+      "models": [
+        "OwnershipRequest"
+      ],
+      "outputs": [
+        {
+          "path": "Assets/Network/Generated/OwnershipRequestNetCodec.cs",
+          "model": "OwnershipRequest",
+          "codec": "net",
+          "fingerprint": "sha256:4248dcc0899cced3616dd39b3ceef83483bf06ab949eacadeb86f924fc0114f1",
+          "sha256": "d46fba4c90e22d698f09f71db98c58929098b86a0e4851ea49e01a18a2c3cb93"
         }
       ]
     },
@@ -750,7 +792,7 @@
           "model": "PeerLeave",
           "codec": "net",
           "fingerprint": "sha256:2ac3087c85a8996638d23e01aa4bc0349c93b0d498a76b5d2a8c69ce0a1324f8",
-          "sha256": "bdfe3ba9c4af0ac0e08afdc25273a12546790ca7adef90affc2ca469a043cac3"
+          "sha256": "cd67d337afb5b836210f2ef00c7fac1750d32ff95344a8c94f2e5671e3cedc45"
         }
       ]
     },
@@ -764,7 +806,7 @@
           "model": "PeerTransfer",
           "codec": "net",
           "fingerprint": "sha256:389f08ce5ffd51b9fdaac4e519f14a40ec775c375482efeebb7b8b8fafe9bc3d",
-          "sha256": "d9e8580c312853dae62a5923058aa667d50672080697c91da1177ededfc0a974"
+          "sha256": "fdfdd8a646005cc3153c04b7f5db9ac5bb646f136ac0bc3ae9babc219391306a"
         }
       ]
     },
@@ -778,7 +820,7 @@
           "model": "ReconcileState",
           "codec": "net",
           "fingerprint": "sha256:3d41c0db5e4f6cc28df831a63e1cf59ab9a5ac37062319cbba04161a5928232a",
-          "sha256": "c877e00d49cfcd65f40bc4d9700c22f7227f9c2d6041f96759fbf2bfdb5daa64"
+          "sha256": "357b2afdce5bc2e985ae24061421fd98f6ac773b6eb678d05bdf95204d28d45d"
         }
       ]
     },
@@ -792,7 +834,7 @@
           "model": "ReliableAck",
           "codec": "net",
           "fingerprint": "sha256:2919cb926d7c0b4b18846f376bddf5fa7fa83924f45afd0b470f3d237a3b6282",
-          "sha256": "9f2680b2eafde3eac0e442c0ead2f73eaad291f6eda0998cb750321bb82359e4"
+          "sha256": "63c8f911bae89f13c3667d56b671ac7967a7c8cdaf9ba19642f0fc331c7e6b93"
         }
       ]
     },
@@ -806,7 +848,7 @@
           "model": "ReliableObjectFrame",
           "codec": "net",
           "fingerprint": "sha256:c65332f12de5ddb1c50f4cb5f54f53e6a98a8c68d22f46b2e62425923ff5cbdc",
-          "sha256": "077ab0b29491e4dd6fc9faadd6e4dee8a2c288b900db608d3b180e98e283c89d"
+          "sha256": "0404bb2338329ab2915fb919941555a0f0bca552c5216eee6a7c7287080b4771"
         }
       ]
     },
@@ -830,77 +872,77 @@
           "model": "SceneFile",
           "codec": "net",
           "fingerprint": "sha256:b81959f8bf2113231984adf88d28bca55a1c8a8b6c8910bc8b04b04a7d5e6b7b",
-          "sha256": "4fcdaea98c6ef40981c0429c7f56fcc39c7e4fa486094f0de96b63afb62f67ca"
+          "sha256": "4612ac3ae98ad5970768d6e820cbd1c635ad01c8b88f25e0c8fff980b488bff0"
         },
         {
           "path": "Assets/Network/Generated/SceneFileBodyNetCodec.cs",
           "model": "SceneFileBody",
           "codec": "net",
           "fingerprint": "sha256:0cbd5189c9f84622e8d64e780c82067754d97599d2427d6cf8c51eb95360dda1",
-          "sha256": "356bd1b48a8a7bd282622cb3a59eb5dc33f7fe51cbe936354d5c05686609b1da"
+          "sha256": "d741d5bb4f615d1915e87e8c5006587f33752ebefd629bc6a934de69b2257e4b"
         },
         {
           "path": "Assets/Network/Generated/SceneFileBody2DNetCodec.cs",
           "model": "SceneFileBody2D",
           "codec": "net",
           "fingerprint": "sha256:417651cb5ee051084858c8107598594368c72af1fadee5f2b7ee7d997a6f4ef9",
-          "sha256": "0884f2552494fd7a81f71c49d86b30ec6a0e832bf4f35bfce815dd455bdbf5ed"
+          "sha256": "6cc3107a9062f65f3177676f97ec2fcb85829af90e023b7a9c35845854fee27e"
         },
         {
           "path": "Assets/Network/Generated/SceneFileChildBodyNetCodec.cs",
           "model": "SceneFileChildBody",
           "codec": "net",
           "fingerprint": "sha256:85f8f108a1a50d11eddb20783bef4e7e40de7e3455de3a673b309eaf33343888",
-          "sha256": "cff73ffe7907850a62f9d0a4fdc8b0d9df6b1c4abdbd7bcceaa5eb356e03762b"
+          "sha256": "09c66eb558438ff0c0ff0993793a5e9ffd8f5fe145ccbc048c9147a8d1eeaef9"
         },
         {
           "path": "Assets/Network/Generated/SceneFileChildBody2DNetCodec.cs",
           "model": "SceneFileChildBody2D",
           "codec": "net",
           "fingerprint": "sha256:9ec638646981c745c6e9423e799c0caa55a9d7733a9987daeb5465834b4ba37f",
-          "sha256": "5cb6bd802078dcf67f666c13411357ba3fa7f80fb48ff400735cbd20ebfa4fbe"
+          "sha256": "99e95946a07284840f87a836a16a2ca797f7d869be0c97890e93e2030f67d7bf"
         },
         {
           "path": "Assets/Network/Generated/SceneFileColliderNetCodec.cs",
           "model": "SceneFileCollider",
           "codec": "net",
           "fingerprint": "sha256:238cb95ef64c099aba9872a2facb0f50f5e96fd636795e4f74b28d08f1766355",
-          "sha256": "eec1e250a341831a7b54cade1f39c339463a09d987319657f3955a50d451c6df"
+          "sha256": "1bfbd0494ae1a6e26a3dc627f53eaf4bf6ab473d57bdcb8897ad4611bad55190"
         },
         {
           "path": "Assets/Network/Generated/SceneFileCollider2DNetCodec.cs",
           "model": "SceneFileCollider2D",
           "codec": "net",
           "fingerprint": "sha256:516e36597924113719c0134fa569c54a07ed5a67a49c79a777ae4af473025648",
-          "sha256": "908197f432097adbb236456b58c6c3fcaf7e456813fc95c4a24ea66fe2a20ea1"
+          "sha256": "b5c95155e5d49240406730d986c401ce22c107c8bb36a81e37e7345d72485c42"
         },
         {
           "path": "Assets/Network/Generated/SceneFileEffector2DNetCodec.cs",
           "model": "SceneFileEffector2D",
           "codec": "net",
           "fingerprint": "sha256:8e65ef010387a36758c24fc6251fc858b8ab399d1ea7c7cd359e72511f67da12",
-          "sha256": "0fbafcc414f7bf3f4a568fbd79406b08695059fff9ec59f80448c078ed20d708"
+          "sha256": "8e51363a55ca3cc7c020e90fd7c9911ed7e278f884ee6dbd795a995c00f983ef"
         },
         {
           "path": "Assets/Network/Generated/SceneFileMaterialNetCodec.cs",
           "model": "SceneFileMaterial",
           "codec": "net",
           "fingerprint": "sha256:18e04a1f8bc79a1691e7b8d8ef0950172e917a40debcb61ba9cdf68fc6ff69ba",
-          "sha256": "119ccea96d6c33b60d3d8fc16b05566d2d99d2626ee5e3733cdb6415df84b404"
+          "sha256": "bc6af51f9541084e0b1e018b6c1edec0db7f97f069290c21e0e2675168e3d767"
         },
         {
           "path": "Assets/Network/Generated/SceneFileObjectNetCodec.cs",
           "model": "SceneFileObject",
           "codec": "net",
           "fingerprint": "sha256:80cb3a05a6fdfc7cc661b3197a3f034a8536701fbc5d3c1a96bf8163c46c62a7",
-          "sha256": "ff4d56567c3d9cdeb6b1370624730bebec4d074659ab3f348bf1020001bbf3f6"
+          "sha256": "b905d5414ffa0b78d9fc9b92f34711191be7996d3dc6b35a700f26995bff4c6b"
         },
         {
           "path": "Assets/Network/Generated/SceneFilePoseNetCodec.cs",
           "model": "SceneFilePose",
           "codec": "net",
           "fingerprint": "sha256:402f32a52f8fc3be9f23697a032122f72f48b9bf8256c2a743e73d5777aa6544",
-          "sha256": "92fbddc36532a50d17c4881591f70ebdea1ab9c182481ce3e54551072dc38a3e"
+          "sha256": "c06ec993d0b5aa61d5b2ac438aae3b1e7083eab6ae8a573f8a5aba5c2b167fcd"
         }
       ]
     },
@@ -915,14 +957,14 @@
           "model": "SceneLoad",
           "codec": "net",
           "fingerprint": "sha256:758cad5cb719fd5944a0f4d06b7c70911441d4e624072ec13ba216d77ad201b9",
-          "sha256": "877bfd2a9b51130e4594d82225beec11445425d59b5cfcd4860092093e0b004e"
+          "sha256": "97394658e87d4f56a7587f728f5f820f93d9984cf60e0a22476fbf7dcc12a81e"
         },
         {
           "path": "Assets/Network/Generated/SceneRefNetCodec.cs",
           "model": "SceneRef",
           "codec": "net",
           "fingerprint": "sha256:1e64f55467f3fcf1b04c9f49864be204a5f689ccde4b45cf77f206e2faba6d2e",
-          "sha256": "06404eb9a93dd1b2cec51ee21799728cec0ffff4e2ba10e73424b612522844ef"
+          "sha256": "8da1c22143402992ccbb69364c77d6544ff4ad987cbc0e5ec0e2d6be938b2be7"
         }
       ]
     },
@@ -936,7 +978,7 @@
           "model": "SceneLoaded",
           "codec": "net",
           "fingerprint": "sha256:d4ba7fc5758aa40087fe6b0295e7db10bed28c47436c5790a3fd222998f23e8a",
-          "sha256": "c55e332e2406da7e1e0d670d8a1fbb454b84ef57ca2100ec0c66908aee46d239"
+          "sha256": "76c6d1599a19f7ec545c9da403cab7f3b47e8f97d0e5607144429ad057ebddf5"
         }
       ]
     },
@@ -950,7 +992,7 @@
           "model": "SceneUnload",
           "codec": "net",
           "fingerprint": "sha256:4e7375e4e9dc5e6887ad0d0601a1be72e7692932474e4ee4b264147bc980beb7",
-          "sha256": "c485cc7759de4d1c629ac4e73e58907c6f7512b8da4207c57eac5ac5b1094f5b"
+          "sha256": "a81c8fa845e2675b4bb7912aba4e34cfaa29c15dbf3267f82e58f062686400ad"
         }
       ]
     },
@@ -964,7 +1006,7 @@
           "model": "SessionClose",
           "codec": "net",
           "fingerprint": "sha256:7f93f00ac7a7a60ac302363432c20eb6cb122cb188282d58dd8774864227c097",
-          "sha256": "7f344f84df3d8e1e5232705e0bc7bee98db0e281929b61093864e12a9fee1e9e"
+          "sha256": "e8b27a88de525674e97adf77a96949801ee682c8f0ddd5256b159f0ef43dabb1"
         }
       ]
     },
@@ -978,7 +1020,7 @@
           "model": "StateDelta",
           "codec": "net",
           "fingerprint": "sha256:c709753ce0caedb5e7670451807766fa1dac85f57da87f3a52dfad1227ae165c",
-          "sha256": "ed962c08e066fc4e2541a7cab1ae5cc03f9b8764b83fe95c6ec5ab1b72678265"
+          "sha256": "0e2cbc28084099e592b6af0b9a9b33e8ad740cad84272fd5b01f815bbbc4adaa"
         }
       ]
     },
@@ -992,7 +1034,7 @@
           "model": "StateResync",
           "codec": "net",
           "fingerprint": "sha256:036db9745ffc78fa23426f2ef3ef2280dc5cd08dbbbf8d29833d2aa7aa72f3dd",
-          "sha256": "ce8efeed4b9d2d1bfa0b7d45bff46e448ff28cbafe0c5f65e2dacbbbe7e61e3b"
+          "sha256": "9e32fc9d0cf7c2dab23e71f4addd8169bf6f339317cd25dea32d9624b65ee014"
         }
       ]
     },
@@ -1006,7 +1048,7 @@
           "model": "TickPing",
           "codec": "net",
           "fingerprint": "sha256:1d6e28cf0d4b9ab361b7f95524b592406c50d5e9707de7a756d9ddfc70c9d02d",
-          "sha256": "5825c6ae8757d85f721bda4be1d1ae94915a4a32ed43714a0d63f6e4bda6e444"
+          "sha256": "b001ef715dbd522da4ac6496c9e608b61ceddb10ec06a3f4d064d0f4e3566f4c"
         }
       ]
     },
@@ -1020,7 +1062,7 @@
           "model": "TickPong",
           "codec": "net",
           "fingerprint": "sha256:89fef9f4fb791b95a7bd49fea7f4561222387be3f66218ad068f92f6efcf9981",
-          "sha256": "5271e860f5d41e19e6b3fa8e1d5b4c7e938579b9733add4a54f75e1f121d776f"
+          "sha256": "fd2ca8094350429865d0d0401adae03184f1c2842abde43327071de2bc64d9c6"
         }
       ]
     },
@@ -1034,7 +1076,7 @@
           "model": "TransferTicket",
           "codec": "net",
           "fingerprint": "sha256:bb195202f6e6b69b11a124639486150c9e5f744bade77b8f67fb7c93570d4b13",
-          "sha256": "e200a5bfa864a3f980d5958150f3dea362bbdef458c8fdd186e9a420eb1b2450"
+          "sha256": "94a53737f9bb5306afd7ad3c82dd63fd90212dd83fa50ab5ecc01e86c917263c"
         }
       ]
     },
@@ -1048,7 +1090,7 @@
           "model": "TransformAuthority",
           "codec": "net",
           "fingerprint": "sha256:2e6aca390d4c220fd221f2730a9b70f6ef2ebabceda06cfb19cc87cc95227d9e",
-          "sha256": "dad049702fdf4bab65c7634e8bb5ef1a8a6290a0577be71d56143904fb623167"
+          "sha256": "7f0108358df026b1e1b5079d3990f771d2385fac25df754f53c94add5bb8aba3"
         }
       ]
     },
@@ -1062,7 +1104,7 @@
           "model": "TransformFrame",
           "codec": "net",
           "fingerprint": "sha256:690ba202ea6d1d31962c80c385c90b15f253d6bf94121a806304145dcc1acc52",
-          "sha256": "b19f80669df951e42bcf33a53682f5c64db96a865238a04ea960d1732ae861d9"
+          "sha256": "84e17bea013acbef9a1c1678e23b200dd06b461a9ca962997039265781c9a709"
         }
       ]
     },
@@ -1076,7 +1118,7 @@
           "model": "TransformSettle",
           "codec": "net",
           "fingerprint": "sha256:671368cb7bbe68d822b56311a3ed8cc74db12fcf9406f2798f6ad42f092f28f5",
-          "sha256": "8c9799f242091aee44fc4b01975defe7fb2bef5cb4d701dce677940f5ac0b6fe"
+          "sha256": "910879687ec454b0c8df7391cc2b65b1b0424f5d548bc77a1e0044b90f171bcc"
         }
       ]
     }
@@ -1085,17 +1127,17 @@
     {
       "path": "Assets/Network/Generated/Runtime.cs",
       "kind": "runtime",
-      "sha256": "ee1abec709cc3a0d26ff760611ee6277d6e3cff94ca7f7843e255030011dcd56"
+      "sha256": "3c4f2a72c4e55ca58895332794d5d5e5e20f98531c906687edad6b677e383a32"
     },
     {
       "path": "Assets/Network/Generated/Handshake.cs",
       "kind": "handshake",
-      "sha256": "c220c8a9a5a5bb4da07ed48879b15b89dbd28b4f90aeb9a233d6d24995acc1e8"
+      "sha256": "0261effd60e2332760a709ee07926257793750dc3c9e6741c6ad86d7829869e1"
     },
     {
       "path": "Assets/Network/Generated/NetSchema.cs",
       "kind": "net_schema",
-      "sha256": "55816e9e2b93539406fd75823747c40bddf13f4f912e360e3e89d3e5f848c03f"
+      "sha256": "624684e791f35a453312c472107f85b0043b3ae561a3a845947f0764d4d6a32e"
     }
   ]
 }

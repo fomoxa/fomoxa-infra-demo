@@ -5,8 +5,8 @@
 // model: RecoveryCodeRequest
 // codec: rpc
 // fingerprint: sha256:c2f2e811caac6b1a5804fd7b70602017d693f55be25a54f6aab83f4db74f767d
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:22:31Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -35,7 +35,7 @@ public static class RecoveryCodeRequestRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

@@ -13,7 +13,7 @@ namespace Fomoxa.Networking
 {
     public sealed class NetworkRuntime
     {
-        public const string Version = "0.11.1";
+        public const string Version = "0.12.1";
 
         private readonly FomoxaRegistry registry;
         private readonly NetworkLog log;
@@ -47,6 +47,9 @@ namespace Fomoxa.Networking
                 RequireCodec<ObjectSceneMove>(),
                 RequireCodec<ObjectParentChange>(),
                 RequireCodec<ObjectNestedSpawn>(),
+                RequireCodec<ObjectIdGrant>(),
+                RequireCodec<OwnershipRequest>(),
+                RequireCodec<OwnershipAnswer>(),
                 registry.Channels);
             var stateProtocol = new StateProtocol(RequireCodec<StateDelta>(), RequireCodec<StateResync>(), RequireCodec<AnimatorState>(), RequireCodec<AnimatorAuthority>(), CollectionProtocol.From(registry), registry.Channels);
             var transformProtocol = new TransformProtocol(RequireCodec<TransformFrame>(), RequireCodec<TransformSettle>(), RequireCodec<TransformAuthority>(), registry.Channels);
@@ -101,6 +104,7 @@ namespace Fomoxa.Networking
                 InputRules = inputRules,
             };
             ServerManager.Inputs.MaxInputLead = settings.MaxInputLead;
+            ServerManager.Objects.PredictedSpawnIds = settings.PredictedSpawnIds;
             ServerManager.Entities.StateMarkWarning = settings.StateMarkWarning;
             var reconnectPolicy = new ReconnectPolicy
             {
@@ -257,7 +261,7 @@ namespace Fomoxa.Networking
                 TimeManager.RaiseTick();
                 TimeManager.RaisePostTick();
                 ServerManager.RebuildObserversRound();
-                ServerManager.SyncStates();
+                ServerManager.SyncStates(TimeManager.Tick);
                 ServerManager.CheckStateMarks(now);
                 if (worlds is IPhysicsMotion motion)
                 {

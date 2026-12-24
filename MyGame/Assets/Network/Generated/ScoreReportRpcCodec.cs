@@ -5,8 +5,8 @@
 // model: ScoreReport
 // codec: rpc
 // fingerprint: sha256:70d5d11d3eca69a15b86d9350636b8ddd187065a441d4dd1d716f80cf741f903
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:21:29Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -47,7 +47,7 @@ public static class ScoreReportRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>
@@ -63,8 +63,9 @@ public static class ScoreReportRpcCodec
             reader.ReadString(ref roomValue);
         }
         value.Room = roomValue;
-        int entriesValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int entriesValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(8);
         var entriesValueList = ArrayField.Reuse(value.Entries, entriesValueCount);
+        int entriesValueOuter = reader.EnterNested();
         for (int i = 0; i < entriesValueCount; i++)
         {
             var element = i < entriesValueList.Count ? entriesValueList[i] : new MyGame.Backend.Models.PodScore();
@@ -78,6 +79,7 @@ public static class ScoreReportRpcCodec
                 entriesValueList.Add(element);
             }
         }
+        reader.LeaveNested(entriesValueOuter);
         ArrayField.Trim(entriesValueList, entriesValueCount);
         value.Entries = entriesValueList;
     }

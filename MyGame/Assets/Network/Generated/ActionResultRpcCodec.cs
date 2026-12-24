@@ -5,8 +5,8 @@
 // model: ActionResult
 // codec: rpc
 // fingerprint: sha256:094512b7e565b4dca141626efbfac354411e22f2133229719fd941e6a6fce457
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:21:29Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -43,7 +43,7 @@ public static class ActionResultRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

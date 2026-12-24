@@ -32,6 +32,10 @@ namespace Fomoxa.Networking
 
         internal StateSlot StateSlot { get; private set; }
 
+        internal StateReaders StateReaders { get; set; }
+
+        internal int StateSendInterval { get; set; } = 1;
+
         internal InputSlot InputSlot { get; private set; }
 
         internal TransformSlot TransformSlot { get; private set; }
@@ -158,13 +162,13 @@ namespace Fomoxa.Networking
         internal SendResult ServerRpcFrom<T>(IMessageCodec<T> codec, T value)
         {
             IBehaviourLink target = SpawnedOn(codec, value, isServer: false);
-            return target.SendToServer(codec.MessageId, BehaviourIndex, codec.Encode(value).Span);
+            return SendServerRpc(target, codec.MessageId, codec.Encode(value));
         }
 
         internal int ObserversRpcFrom<T>(IMessageCodec<T> codec, T value)
         {
             IBehaviourLink target = SpawnedOn(codec, value, isServer: true);
-            return target.SendToObservers(codec.MessageId, BehaviourIndex, codec.Encode(value).Span);
+            return SendObserversRpc(target, codec.MessageId, codec.Encode(value));
         }
 
         internal SendResult TargetRpcFrom<T>(ulong peerId, IMessageCodec<T> codec, T value)
@@ -176,13 +180,13 @@ namespace Fomoxa.Networking
         internal SendResult ServerRpcFrom(string rpc)
         {
             IBehaviourLink target = SpawnedOn(rpc, isServer: false);
-            return target.SendToServer(RpcMessageId(target, isServer: false, rpc), BehaviourIndex, ReadOnlySpan<byte>.Empty);
+            return SendServerRpc(target, RpcMessageId(target, isServer: false, rpc), ReadOnlyMemory<byte>.Empty);
         }
 
         internal int ObserversRpcFrom(string rpc)
         {
             IBehaviourLink target = SpawnedOn(rpc, isServer: true);
-            return target.SendToObservers(RpcMessageId(target, isServer: true, rpc), BehaviourIndex, ReadOnlySpan<byte>.Empty);
+            return SendObserversRpc(target, RpcMessageId(target, isServer: true, rpc), ReadOnlyMemory<byte>.Empty);
         }
 
         internal SendResult TargetRpcFrom(ulong peerId, string rpc)
@@ -195,14 +199,14 @@ namespace Fomoxa.Networking
         {
             IBehaviourLink target = SpawnedOn(rpc, isServer: false);
             RpcPacker<TValues> packer = PackerOf<TValues>(rpc);
-            return target.SendToServer(packer.MessageId, BehaviourIndex, packer.Encode(values).Span);
+            return SendServerRpc(target, packer.MessageId, packer.Encode(values));
         }
 
         internal int ObserversRpcFrom<TValues>(string rpc, TValues values)
         {
             IBehaviourLink target = SpawnedOn(rpc, isServer: true);
             RpcPacker<TValues> packer = PackerOf<TValues>(rpc);
-            return target.SendToObservers(packer.MessageId, BehaviourIndex, packer.Encode(values).Span);
+            return SendObserversRpc(target, packer.MessageId, packer.Encode(values));
         }
 
         internal SendResult TargetRpcFrom<TValues>(ulong peerId, string rpc, TValues values)
@@ -210,6 +214,29 @@ namespace Fomoxa.Networking
             IBehaviourLink target = SpawnedOn(rpc, isServer: true);
             RpcPacker<TValues> packer = PackerOf<TValues>(rpc);
             return target.SendToObserver(peerId, packer.MessageId, BehaviourIndex, packer.Encode(values).Span);
+        }
+
+        private SendResult SendServerRpc(IBehaviourLink target, uint messageId, ReadOnlyMemory<byte> body)
+        {
+            SendResult result = target.SendToServer(messageId, BehaviourIndex, body.Span);
+            if (!target.SpawnedOnServer && serverRpcs.TryGetValue(messageId, out ServerRpc rpc) && (rpc.Options & RpcOptions.RunLocally) != 0)
+            {
+                rpc.Invoke(target.LocalClientPeerId, body);
+            }
+
+            return result;
+        }
+
+        private int SendObserversRpc(IBehaviourLink target, uint messageId, ReadOnlyMemory<byte> body)
+        {
+            RpcOptions options = clientRpcs.TryGetValue(messageId, out ClientRpc rpc) ? rpc.Options : RpcOptions.None;
+            int queued = target.SendToObservers(messageId, BehaviourIndex, body.Span, options);
+            if ((options & RpcOptions.RunLocally) != 0)
+            {
+                rpc.Invoke(body);
+            }
+
+            return queued;
         }
 
         public static void Attach(INetworkEntity entity)

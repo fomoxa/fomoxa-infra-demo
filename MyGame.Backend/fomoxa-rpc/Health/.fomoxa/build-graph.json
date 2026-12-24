@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generator": "fomoxac 0.2.3",
+  "generator": "fomoxac 0.2.4",
   "schema_fingerprint": "sha256:7133d6e6351d1c92b56043a4bcb06a9279b4ae91adec3a3d1b05c7691b916550",
   "sha256_of": "each file with its `// generated-at:` line emptied, so an unchanged schema keeps an unchanged digest",
   "sources": {
@@ -18,35 +18,35 @@
           "model": "FRpcCtx",
           "codec": "rpc",
           "fingerprint": "sha256:0e639d9a7ba779ae8c6ecbd3eab9df46fa1c8777022f6f4dc1a9a310a786b8de",
-          "sha256": "e034a825c93cddfd29c081b802c353c93c091ee3611cb27ce09baa47d066cd23"
+          "sha256": "dea30a21cc6dcf4af02b6b05cc1014d1ebd2f47223b14c99adf101c05ffc2fac"
         },
         {
           "path": "Generated/FRpcErrorRpcCodec.cs",
           "model": "FRpcError",
           "codec": "rpc",
           "fingerprint": "sha256:d52ba5dd04c646124e63d5f67b9ecb74ac50cd4a9c68a248bb80d2c704a7658f",
-          "sha256": "3df6d697b942d6df7915b08fa4382c87dc9a26defab82c6fa6524669adebad1d"
+          "sha256": "b2d85b9457b2298b7e5080105ba599ec4fa30fd36a2a697440e6905539af9f0c"
         },
         {
           "path": "Generated/FRpcHealthRequestRpcCodec.cs",
           "model": "FRpcHealthRequest",
           "codec": "rpc",
           "fingerprint": "sha256:39fb89f8eb3207c74c1cfb92868f0bf57173898081fd777c69872c8eb3a77eed",
-          "sha256": "3150810e1ad2c183482244f1aca362b3a1478aac41be9eebdf68d53f0ab337d9"
+          "sha256": "0ded75b85401e246f60badd8728f508287d564a79a8da00f6f1f459c24e4377b"
         },
         {
           "path": "Generated/FRpcHealthResponseRpcCodec.cs",
           "model": "FRpcHealthResponse",
           "codec": "rpc",
           "fingerprint": "sha256:26b2049d771cfbee1624ff91ac2e23f8e0fcbd76dc9e772db11d278e27d2bb99",
-          "sha256": "7e13e9624f2b2542f84ec5c901a394ff822be7bcd9948f27e82faaeac5cb7fd7"
+          "sha256": "1710c1e1d45809c49aedc2ce2c9d59ff87d3dce3e4a57771da74fe6cbf6030ed"
         },
         {
           "path": "Generated/FRpcVoidRpcCodec.cs",
           "model": "FRpcVoid",
           "codec": "rpc",
           "fingerprint": "sha256:2b58fe10f955c83386b3b377b64aa08e695dc84d012a391c80da151205c7bac4",
-          "sha256": "bbcbd2710b9fbab21db75bf204436c074304f10641874a20a06ba030f9ef4c90"
+          "sha256": "b24d1d83cfe219b7e1cecd2dfaddb4707ed80b9015e1e05308208814793f345a"
         }
       ]
     }
@@ -55,12 +55,12 @@
     {
       "path": "Generated/Runtime.cs",
       "kind": "runtime",
-      "sha256": "ee1abec709cc3a0d26ff760611ee6277d6e3cff94ca7f7843e255030011dcd56"
+      "sha256": "3c4f2a72c4e55ca58895332794d5d5e5e20f98531c906687edad6b677e383a32"
     },
     {
       "path": "Generated/Handshake.cs",
       "kind": "handshake",
-      "sha256": "7f45d126d923e889eeba03114561d9c030c00be13fb2e28bc4a6c2d50dbe7bd7"
+      "sha256": "44142da3e765abe0cf8dabac4c14f09f33d895e17a2a7f0052afd2ab87c0951e"
     }
   ]
 }

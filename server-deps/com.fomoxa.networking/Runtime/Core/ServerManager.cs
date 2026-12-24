@@ -131,6 +131,18 @@ namespace Fomoxa.Networking
 
         public ObserverGroups Groups => Entities.Groups;
 
+        public Func<ulong, INetworkEntity, bool> PredictedSpawnFilter
+        {
+            get => Entities.PredictedSpawnFilter;
+            set => Entities.PredictedSpawnFilter = value;
+        }
+
+        public Func<ulong, INetworkEntity, bool> OwnershipRequestFilter
+        {
+            get => Entities.OwnershipRequestFilter;
+            set => Entities.OwnershipRequestFilter = value;
+        }
+
         public IServerAuthenticator Authenticator
         {
             get => authenticator;
@@ -215,7 +227,9 @@ namespace Fomoxa.Networking
             var localListener = new LoopbackListener(loopbackCapacity);
             LocalListener = localListener;
             Port = boundPort;
-            session.Start(new CompositeListener(new[] { network, localListener }, new[] { transport.FrameBudget, transport.FrameBudget }));
+            var listener = new CompositeListener(new[] { network, localListener }, new[] { transport.FrameBudget, transport.FrameBudget });
+            listener.LogIPv4Only(log);
+            session.Start(listener);
             session.LocalListenerIndex = 1;
             SpawnSceneObjects();
         }
@@ -352,6 +366,9 @@ namespace Fomoxa.Networking
         internal int BroadcastToObject(uint messageId, uint objectId, byte behaviourIndex, ReadOnlySpan<byte> body) =>
             Objects.SendToObservers(messageId, objectId, behaviourIndex, body);
 
+        internal int SendRpcToObservers(uint messageId, uint objectId, byte behaviourIndex, ReadOnlySpan<byte> body, RpcOptions options, ulong localClientPeerId) =>
+            Entities.SendRpcToObservers(messageId, objectId, behaviourIndex, body, options, localClientPeerId);
+
         internal SendResult SendToObserver(ulong peerId, uint messageId, uint objectId, byte behaviourIndex, ReadOnlySpan<byte> body) =>
             Objects.SendToObserver(peerId, messageId, objectId, behaviourIndex, body);
 
@@ -381,7 +398,7 @@ namespace Fomoxa.Networking
             Entities.SpawnSceneObjects(found);
         }
 
-        internal void SyncStates() => Entities.SyncStates();
+        internal void SyncStates(uint tick) => Entities.SyncStates(tick);
 
         internal void AdvanceTimelines(float delta) => Entities.AdvanceTimelines(delta);
 

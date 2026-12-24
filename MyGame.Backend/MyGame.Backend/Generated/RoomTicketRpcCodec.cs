@@ -5,8 +5,8 @@
 // model: RoomTicket
 // codec: rpc
 // fingerprint: sha256:af29031b611a669f133f20b4d60829d8c714a49df17c4533a978e6a5005c6926
-// fomoxac-version: 0.2.3
-// generated-at: 2026-10-31T12:37:32Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -47,7 +47,7 @@ public static class RoomTicketRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

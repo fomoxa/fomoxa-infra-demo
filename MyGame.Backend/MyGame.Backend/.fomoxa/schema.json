@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generator": "fomoxac 0.2.3",
+  "generator": "fomoxac 0.2.4",
   "fingerprint": "sha256:2f70c6192c18f3b2810ade177c74f2407b04f7e716ec0fbf0371b8d000e26337",
   "fingerprint_u64": "0x2F70C6192C18F3B2",
   "models": {

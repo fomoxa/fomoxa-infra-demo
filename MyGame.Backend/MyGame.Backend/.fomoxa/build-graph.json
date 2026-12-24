@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generator": "fomoxac 0.2.3",
+  "generator": "fomoxac 0.2.4",
   "schema_fingerprint": "sha256:2f70c6192c18f3b2810ade177c74f2407b04f7e716ec0fbf0371b8d000e26337",
   "sha256_of": "each file with its `// generated-at:` line emptied, so an unchanged schema keeps an unchanged digest",
   "sources": {
@@ -18,35 +18,35 @@
           "model": "FRpcCtx",
           "codec": "rpc",
           "fingerprint": "sha256:0e639d9a7ba779ae8c6ecbd3eab9df46fa1c8777022f6f4dc1a9a310a786b8de",
-          "sha256": "1720470bd2a5a9df9408f2eaa8c626afd89de041c37bcbe59f027d27e8639766"
+          "sha256": "3285703bdd22caa3bfb72615e121d2ef9e7aaaf5abfc02a97e44f30f192315f8"
         },
         {
           "path": "Generated/FRpcErrorRpcCodec.cs",
           "model": "FRpcError",
           "codec": "rpc",
           "fingerprint": "sha256:d52ba5dd04c646124e63d5f67b9ecb74ac50cd4a9c68a248bb80d2c704a7658f",
-          "sha256": "6fd46b325e2dd449b28f63770756b553ddbd6e83d694f0fef8b4b21f19599968"
+          "sha256": "a03f22d8901d0eb517c5d193ced272b537c34e4e066f2e0e7ea36f1a20e98ab3"
         },
         {
           "path": "Generated/FRpcHealthRequestRpcCodec.cs",
           "model": "FRpcHealthRequest",
           "codec": "rpc",
           "fingerprint": "sha256:39fb89f8eb3207c74c1cfb92868f0bf57173898081fd777c69872c8eb3a77eed",
-          "sha256": "774f613aebedbdbe9ebb0d203a327468fc9a9a004a105b725bcc8e98b183c427"
+          "sha256": "10a71e190c3069c369a64b05e6d0df62aa3d1ffa4f3b409f05641ff49f2fae76"
         },
         {
           "path": "Generated/FRpcHealthResponseRpcCodec.cs",
           "model": "FRpcHealthResponse",
           "codec": "rpc",
           "fingerprint": "sha256:26b2049d771cfbee1624ff91ac2e23f8e0fcbd76dc9e772db11d278e27d2bb99",
-          "sha256": "a68b6ebea5821a3d85b3ba2c114d96b0d6a6bbcdf5975bc5d5ba1ae23e99f915"
+          "sha256": "f2206104c50fa4a724120a7524e343e58935cf3f5d9a1701e7dea54fbe63418c"
         },
         {
           "path": "Generated/FRpcVoidRpcCodec.cs",
           "model": "FRpcVoid",
           "codec": "rpc",
           "fingerprint": "sha256:2b58fe10f955c83386b3b377b64aa08e695dc84d012a391c80da151205c7bac4",
-          "sha256": "992ada3c45915dcc244ba648823fac127e7b2bc47957c3ea4a6aa96e8bc81921"
+          "sha256": "824c8e5c4ace434337568a12df983642c191a0f47c6b7d4554fe060ea673390a"
         }
       ]
     },
@@ -64,35 +64,35 @@
           "model": "JoinRoomRequest",
           "codec": "rpc",
           "fingerprint": "sha256:daeafd90eb282cf1356dbe2f13f0f434449559b4a1da7bb0d005ddcbea8f8bb8",
-          "sha256": "9ba6bc29b709eb176cc6d1ad51e00bb8a82f774cdf6b792b589aa33ebbd7af22"
+          "sha256": "62ba58ae36315ddeb0b0990ff487c5b0d3eaf6d8c9edb1a162eb64f9f7660a50"
         },
         {
           "path": "Generated/NoRoomForVersionRpcCodec.cs",
           "model": "NoRoomForVersion",
           "codec": "rpc",
           "fingerprint": "sha256:070f96f12081f464091d894a2dd09494685554ea0436fe7640fabaa10cdccc1a",
-          "sha256": "890694c3796f55bf19416d2eac4944657e42941460e89ede93985c12651fdd43"
+          "sha256": "0c6228626b9e1c0b8bb3cb7d44300b7452cffa3f120af2b2525e94397a15c728"
         },
         {
           "path": "Generated/PlayerLoginRpcCodec.cs",
           "model": "PlayerLogin",
           "codec": "rpc",
           "fingerprint": "sha256:7565bed2ac9898bf1f69f0bb883af5f141ac6fbc7e08b933088d038794b8a9d0",
-          "sha256": "2bdfab732adbfa892897924478a317a58bbd15994ccb10b11b448a612a75a450"
+          "sha256": "513003846a368dc845738cbde23c2741fde78d63f2509f154f18cee89393844f"
         },
         {
           "path": "Generated/PlayerWelcomeRpcCodec.cs",
           "model": "PlayerWelcome",
           "codec": "rpc",
           "fingerprint": "sha256:73222329e5d27bc15e18ca1d724aae2c93fd11ec6b9c9ed62ba977a1ed308129",
-          "sha256": "b4c1b96d19198086871524cfb16bb1e08828f07487174411fac6482b5505f8b2"
+          "sha256": "61d2c0dc87ca90b53f9e506a9b61373a15da6fc54eddde3ab2a413a5e1640b63"
         },
         {
           "path": "Generated/RoomTicketRpcCodec.cs",
           "model": "RoomTicket",
           "codec": "rpc",
           "fingerprint": "sha256:af29031b611a669f133f20b4d60829d8c714a49df17c4533a978e6a5005c6926",
-          "sha256": "f8aaa0cf44fa5f8f999ec401a1c696661d1101597002e3b1367ac41f892e1dbf"
+          "sha256": "2951ae34c3157b8a114b62d61453e5a102a845fecc6876992d750eba6e66c200"
         }
       ]
     },
@@ -107,14 +107,14 @@
           "model": "PodLogin",
           "codec": "rpc",
           "fingerprint": "sha256:c505bec161a941afff6e03640b962c6440f60750529e78f6c2bc9502a12fcf17",
-          "sha256": "5e21bf4b4dc5bd4f0d22876560d2a3a4b41f85c3fc0d05d366119813870bf87c"
+          "sha256": "a8b9c0f28601a0ec420fe0b6fa01d581687efcc291f679b22ffc6dfd880ab14d"
         },
         {
           "path": "Generated/TransferPlayerRequestRpcCodec.cs",
           "model": "TransferPlayerRequest",
           "codec": "rpc",
           "fingerprint": "sha256:72c6e29eb93ecbbeb8fedaf89be432f3021182248c29abb2993588df1e4a708b",
-          "sha256": "bb007345009a7d7b08f516a37a905d069bd03838325e5b7002b29d1cd53d5ef1"
+          "sha256": "2ad4f52e51dd7ca553deec3d965b068870af3f4f7d2da9446c7519b0e5ade220"
         }
       ]
     },
@@ -134,49 +134,49 @@
           "model": "ListRoomsRequest",
           "codec": "rpc",
           "fingerprint": "sha256:ec0077b09426fb42e92c7c22915d30e78c0dcc4e31c29b5ea8ef0203e2aa343b",
-          "sha256": "f3fece1f723fa056fa8403b7a787dc92824225140a46c91155669e6b530f67e9"
+          "sha256": "5033326eb80b422c5fd8a4a93388ca691b275c2de474951bed4aaa3285f71c69"
         },
         {
           "path": "Generated/OnlineListRpcCodec.cs",
           "model": "OnlineList",
           "codec": "rpc",
           "fingerprint": "sha256:ee801c3d48e7979fad129b506b5589e732909f2be67e74881eb29c5d4f13733b",
-          "sha256": "db13e4163e62a0b2c4060f63bdcf37433a454838edecd565cd802d80608b2da2"
+          "sha256": "1b225f3bff031f518e3a56102239b38a180d3ad8b5d26b3f9c7ba065b5ff8868"
         },
         {
           "path": "Generated/OnlinePlayerRpcCodec.cs",
           "model": "OnlinePlayer",
           "codec": "rpc",
           "fingerprint": "sha256:5b7244e41b6b4b9628ff9c32e1111d4aded65c91754eeb2d05e2c9473a813485",
-          "sha256": "c040ebfa7f59e9b86218f0fa114e7aa0cd70cc6affc94c866318a69405145dc3"
+          "sha256": "64144ce0f82d747ff7dc04a8907d78bef5ccc3e48b92f807490fda1820de43c5"
         },
         {
           "path": "Generated/PresenceRequestRpcCodec.cs",
           "model": "PresenceRequest",
           "codec": "rpc",
           "fingerprint": "sha256:ac2607026f066a879b28ac59d48e5d997df1e116b8cc1420bccc85f8855e77d7",
-          "sha256": "0dc870d19b66519df1a10dda0fd9842bba42af34f405b4f2c083b6f1160f0a72"
+          "sha256": "7ecfade040ec77445943421642bdb2bf660c8e7e37f6c7ec19c42ba282a4d823"
         },
         {
           "path": "Generated/RoomInfoRpcCodec.cs",
           "model": "RoomInfo",
           "codec": "rpc",
           "fingerprint": "sha256:7c4e85165a0556202a93bf639f3e703a5c9efd4b17b24f8da977557ffcc44cd7",
-          "sha256": "f7924cf3db97b885b2d1c7de1c6e90393a3a4d94cf00b6242d7c1224bcd4be76"
+          "sha256": "6bfbc09e256a893e52ccf2c0a49f04d069d8b558e0e5775fee88598bc07ad6a1"
         },
         {
           "path": "Generated/RoomListRpcCodec.cs",
           "model": "RoomList",
           "codec": "rpc",
           "fingerprint": "sha256:ca2d0b231c774fba60907bd314b9946cee65822477d79d95e8826e47d42b5adf",
-          "sha256": "b244d4fca439b5494b000791ff487301880587ca12c0a00cdb1fa215ccc26eed"
+          "sha256": "50b8f070780ae1272525d5e7f08e341df0e4d6124e0047f72ec231ceda3eceb6"
         },
         {
           "path": "Generated/RoomReportRpcCodec.cs",
           "model": "RoomReport",
           "codec": "rpc",
           "fingerprint": "sha256:b3628a0a8267ac4748a81c794f2373d86795e9242903358123cf63f354a21e28",
-          "sha256": "9ae59623057c70ab7da02b7773c46ea4cf9e32e794d8bda66845eef2d638b953"
+          "sha256": "07b25246f23e8d28aca2d9ec4d167831a2a1aa5e7a18c6a0a8ec33d2719e9533"
         }
       ]
     },
@@ -205,112 +205,112 @@
           "model": "ActionResult",
           "codec": "rpc",
           "fingerprint": "sha256:094512b7e565b4dca141626efbfac354411e22f2133229719fd941e6a6fce457",
-          "sha256": "e275e82d9f0f21f7dd7e49e6ca46dbc8c4d7596d4242c80d8aad4231281f7170"
+          "sha256": "a293a4d298aa4034dcbbe7bfb0ba25cefa15fa14055a4eeb88f1525539221dd3"
         },
         {
           "path": "Generated/ChangePasswordRequestRpcCodec.cs",
           "model": "ChangePasswordRequest",
           "codec": "rpc",
           "fingerprint": "sha256:392339e55a079c5315cb9721536abf356a9ba34650f12f0676b055c171a12ee7",
-          "sha256": "a912066e38389d2b3d6ae39860ac0fda712b5ac9c503af6cc5965b29c6c9bb60"
+          "sha256": "fe2b66615c8f158bb92ab90bfec485589df492e4aab04b127190a03faac2ff4a"
         },
         {
           "path": "Generated/FriendActionRequestRpcCodec.cs",
           "model": "FriendActionRequest",
           "codec": "rpc",
           "fingerprint": "sha256:e49f77cae5730e5d2d14be2e6ad4b0d99cb4687d7f0f0f3b2c74e7422bb247ca",
-          "sha256": "2e7923360f1332c9236cc3bab8adb0ad77fcf4b89207ce918bb2332f4fd12f58"
+          "sha256": "1af2aaf9c2ee2305f65f7104f93cfd20731caf70fe41aa2479f6088690f3b680"
         },
         {
           "path": "Generated/FriendInfoRpcCodec.cs",
           "model": "FriendInfo",
           "codec": "rpc",
           "fingerprint": "sha256:24edf656fba7a124619ff36e9500bde5aaa01302882f348b0f5bd0038306c157",
-          "sha256": "cdca2106bb4cbf43862583aa694a16699c4f321ddf7685cbb8c0d8a4ddc8cbcc"
+          "sha256": "01eb68cc64ef828edbcb18415b26bd5a00574268d93350b601b039a70f01e84c"
         },
         {
           "path": "Generated/InviteInfoRpcCodec.cs",
           "model": "InviteInfo",
           "codec": "rpc",
           "fingerprint": "sha256:87c7eca89afd8d1feba1b0061ace85ae311224c0c36b00b212a1894cba0f4f49",
-          "sha256": "b4b3414d446a80af2e37da40b3ba106cfa002efa41909191b7e86c0d12e60707"
+          "sha256": "b331d8c88cdd7d6ecc22d826a977a46e660800c6e4f10854c361c09d71a475a3"
         },
         {
           "path": "Generated/InviteRequestRpcCodec.cs",
           "model": "InviteRequest",
           "codec": "rpc",
           "fingerprint": "sha256:86808c8435b040aef4f05c02c6e7a40a9dbf81c75ab228dd7eea32c8ccc45bf7",
-          "sha256": "214bca677b73cdef9ed0b00d9b2ae66faf5cf40a8bb8aa215422ddee896957c2"
+          "sha256": "3a5e6f3757e49a02a982708db509c8f047e5d36bb504c268f498489fd645c395"
         },
         {
           "path": "Generated/PlayerProfileRpcCodec.cs",
           "model": "PlayerProfile",
           "codec": "rpc",
           "fingerprint": "sha256:44d7004fd9b1837422966bffd4691d448b4a59038c2f5ba33a5b1b1006065ddf",
-          "sha256": "e68d360cb8deedae5ee7e4344cbd857eca41d5da98817ad782ed0836cb2e6b50"
+          "sha256": "0a112eb54f323525ce18c6508a040c263c813c63b0acb301ba594de7146cbf94"
         },
         {
           "path": "Generated/PodScoreRpcCodec.cs",
           "model": "PodScore",
           "codec": "rpc",
           "fingerprint": "sha256:aeb25409cfb9f9d63ad2f660fab0fcecad8d65f9ede78f039e46b7da35635ffb",
-          "sha256": "7ddf4a8a15bcb6fd82a6974fee1db9aa780486ea461fff4a5cebc32dadbcd2dc"
+          "sha256": "9da0a30974192b1f34a3bf200104f447bd1dd92eaee83815b765b862da4cb01d"
         },
         {
           "path": "Generated/ProfileRequestRpcCodec.cs",
           "model": "ProfileRequest",
           "codec": "rpc",
           "fingerprint": "sha256:886d7cdb2761e337a8afd65f6d9d9dc832055f435679d3c5db1e9d5a5a7ef4b1",
-          "sha256": "03b98d00e69d026dae19173e6df157436adc3f3c609269a5a19bc12a800fb27b"
+          "sha256": "b5499c781300db797f55204a8fed3ae7a63621619c05c33f0f632367da57124e"
         },
         {
           "path": "Generated/RecoveryCodeRequestRpcCodec.cs",
           "model": "RecoveryCodeRequest",
           "codec": "rpc",
           "fingerprint": "sha256:c2f2e811caac6b1a5804fd7b70602017d693f55be25a54f6aab83f4db74f767d",
-          "sha256": "5f3d975e65aacb941119fbd0deeb36cdf4a46803bd6e87145eebe5901b00d132"
+          "sha256": "fd1f73ae449412cda142c92b23959641700b4931ad928c390f4564045791e9f3"
         },
         {
           "path": "Generated/ScoreEntryRpcCodec.cs",
           "model": "ScoreEntry",
           "codec": "rpc",
           "fingerprint": "sha256:e3e347903564b1960ad70d6b88ec6338ccb220585832f22c35ef6f60958a6385",
-          "sha256": "31a48b8b1df0bf6cf04971dfa804eefef71ef9c865f4276a6ade7a4b7b271f6b"
+          "sha256": "c2c77a1869e04555d80f428f025b5012fbeee70ace10a7d88da8631cddeacff9"
         },
         {
           "path": "Generated/ScoreReportRpcCodec.cs",
           "model": "ScoreReport",
           "codec": "rpc",
           "fingerprint": "sha256:70d5d11d3eca69a15b86d9350636b8ddd187065a441d4dd1d716f80cf741f903",
-          "sha256": "39460a357967229c809226b2e0c67bbdd94bc70949156a7753961d124013c29f"
+          "sha256": "b0e978209b4463922572ef1b8a565d372e0bca9878631ac058b26f55447dd54d"
         },
         {
           "path": "Generated/ScoreboardRequestRpcCodec.cs",
           "model": "ScoreboardRequest",
           "codec": "rpc",
           "fingerprint": "sha256:1b72a38d98a0ca20917edb2dae113990dcbb3c46adf76bb6cc051504b500c1d3",
-          "sha256": "7fec6e8541882aa6687ef9991319c7068ce5a20f2bcfd964c9c7db5e08bc189d"
+          "sha256": "306591f2fffca125135107d398ba265624a5b4c7598ade0dcb8da3d55bb67bb0"
         },
         {
           "path": "Generated/ScoreboardStateRpcCodec.cs",
           "model": "ScoreboardState",
           "codec": "rpc",
           "fingerprint": "sha256:5753f1678f612d2a2d34aaf0f576f6004ca73ab301f3a85eb5f91ec6a97b49cb",
-          "sha256": "463d6d7497aeb537400f8745b6d9da4e83cc9f8c0d387eda397003281b638403"
+          "sha256": "1389c6d649b69a16227efedefa180a31f9a290b42ba936cd137da6aff5ff2aea"
         },
         {
           "path": "Generated/SocialRequestRpcCodec.cs",
           "model": "SocialRequest",
           "codec": "rpc",
           "fingerprint": "sha256:d8e3bcf428b7612df350b60eefc6f24443116c69161462210ad995dd8791d21c",
-          "sha256": "a231f1c852966e21871335bf5c2cb76b6d88c48d37fd45850fb3a9e4e9e883b3"
+          "sha256": "805be90382fa349ea8d40007f74ec4d05d0f3d7f916d838ea4932bb43cbf4cf4"
         },
         {
           "path": "Generated/SocialStateRpcCodec.cs",
           "model": "SocialState",
           "codec": "rpc",
           "fingerprint": "sha256:b141d03acf71241a86e9075c97f5dc615ca9bbd04c8c15b065bc4f01ee6149dc",
-          "sha256": "18396d75dd8f94c235ff6ee243f8368be919500dfcb35077b89575a07340b90e"
+          "sha256": "38bb3d525c6f63cbd9e570ac7018b4c95ef63ca1f0297f3d059300e88827ec8e"
         }
       ]
     }
@@ -319,17 +319,17 @@
     {
       "path": "Generated/Runtime.cs",
       "kind": "runtime",
-      "sha256": "ee1abec709cc3a0d26ff760611ee6277d6e3cff94ca7f7843e255030011dcd56"
+      "sha256": "3c4f2a72c4e55ca58895332794d5d5e5e20f98531c906687edad6b677e383a32"
     },
     {
       "path": "Generated/Handshake.cs",
       "kind": "handshake",
-      "sha256": "108147521502743b754f14ac131f3ca5d8681811646ee3aed599c4fa27760e77"
+      "sha256": "673cbd57941a75020a12fa9a51f94ad662c572a87cd420e740a9c5e859cb69bf"
     },
     {
       "path": "Generated/NetSchema.cs",
       "kind": "net_schema",
-      "sha256": "03c56d24d2a1cb8529e79b6a02cb0f15a2ead8b6f63c78917e85b779dc443c7a"
+      "sha256": "4af47eee6d2160cbc1d28a02b780ebadb052b36beb94dc405890c79253064697"
     }
   ]
 }

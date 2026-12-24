@@ -5,8 +5,8 @@
 // model: SocialState
 // codec: rpc
 // fingerprint: sha256:b141d03acf71241a86e9075c97f5dc615ca9bbd04c8c15b065bc4f01ee6149dc
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:21:29Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -63,14 +63,15 @@ public static class SocialStateRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>
     public static void Decode(ref Reader reader, ref MyGame.Backend.Models.SocialState value)
     {
-        int friendsValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int friendsValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(13);
         var friendsValueList = ArrayField.Reuse(value.Friends, friendsValueCount);
+        int friendsValueOuter = reader.EnterNested();
         for (int i = 0; i < friendsValueCount; i++)
         {
             var element = i < friendsValueList.Count ? friendsValueList[i] : new MyGame.Backend.Models.FriendInfo();
@@ -84,9 +85,10 @@ public static class SocialStateRpcCodec
                 friendsValueList.Add(element);
             }
         }
+        reader.LeaveNested(friendsValueOuter);
         ArrayField.Trim(friendsValueList, friendsValueCount);
         value.Friends = friendsValueList;
-        int incomingValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int incomingValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(4);
         var incomingValueList = ArrayField.Reuse(value.Incoming, incomingValueCount);
         for (int i = 0; i < incomingValueCount; i++)
         {
@@ -103,7 +105,7 @@ public static class SocialStateRpcCodec
         }
         ArrayField.Trim(incomingValueList, incomingValueCount);
         value.Incoming = incomingValueList;
-        int outgoingValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int outgoingValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(4);
         var outgoingValueList = ArrayField.Reuse(value.Outgoing, outgoingValueCount);
         for (int i = 0; i < outgoingValueCount; i++)
         {
@@ -120,8 +122,9 @@ public static class SocialStateRpcCodec
         }
         ArrayField.Trim(outgoingValueList, outgoingValueCount);
         value.Outgoing = outgoingValueList;
-        int invitesValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int invitesValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(8);
         var invitesValueList = ArrayField.Reuse(value.Invites, invitesValueCount);
+        int invitesValueOuter = reader.EnterNested();
         for (int i = 0; i < invitesValueCount; i++)
         {
             var element = i < invitesValueList.Count ? invitesValueList[i] : new MyGame.Backend.Models.InviteInfo();
@@ -135,6 +138,7 @@ public static class SocialStateRpcCodec
                 invitesValueList.Add(element);
             }
         }
+        reader.LeaveNested(invitesValueOuter);
         ArrayField.Trim(invitesValueList, invitesValueCount);
         value.Invites = invitesValueList;
     }

@@ -8,7 +8,7 @@ using Fomoxa.Networking.Simulation;
 namespace Fomoxa.Networking.Standalone
 {
     [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]
-    internal class StandaloneEntity : INetworkEntity, IEntityBehaviours, IPoseSignals, IChildBodyPoses, IEntityPoseTarget, IRewindTargets
+    internal class StandaloneEntity : INetworkEntity, IEntityBehaviours, IPoseSignals, IChildBodyPoses, IEntityPoseTarget, IRewindTargets, IEntityObserverRules, IEntityPrediction
     {
         private static readonly Dictionary<Type, bool> PoseOverrides = new Dictionary<Type, bool>();
         private readonly EntityBehaviour[] behaviours;
@@ -73,7 +73,13 @@ namespace Fomoxa.Networking.Standalone
 
         public bool LagCompensated { get; set; }
 
+        public bool AllowPredictedSpawn { get; set; }
+
+        public bool AllowTakeOwnership { get; set; }
+
         public NetworkVisibility Visibility { get; set; } = NetworkVisibility.Rule;
+
+        public IReadOnlyList<IObserverRule> ObserverRules { get; set; } = Array.Empty<IObserverRule>();
 
         public IReadOnlyList<EntityBehaviour> EntityBehaviours => behaviours;
 

@@ -5,8 +5,8 @@
 // model: PodLogin
 // codec: rpc
 // fingerprint: sha256:c505bec161a941afff6e03640b962c6440f60750529e78f6c2bc9502a12fcf17
-// fomoxac-version: 0.2.3
-// generated-at: 2026-10-31T09:57:15Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -41,7 +41,7 @@ public static class PodLoginRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>

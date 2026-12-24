@@ -9,8 +9,8 @@ echo "=== Building fomoxa images (tag=$TAG) ==="
 
 # Kiem tra thu muc gateway (do nam trong .gitignore), tu dong clone neu chua co
 if [[ ! -d "$REPO_ROOT/gateway" ]]; then
-    echo "Directory 'gateway/' does not exist. Cloning from upstream fomoxa/gateway (tag 0.2.0)..."
-    git clone --depth 1 -b 0.2.0 https://github.com/fomoxa/gateway.git "$REPO_ROOT/gateway"
+    echo "Directory 'gateway/' does not exist. Cloning from upstream fomoxa/gateway (tag 0.2.1)..."
+    git clone --depth 1 -b 0.2.1 https://github.com/fomoxa/gateway.git "$REPO_ROOT/gateway"
 fi
 
 echo -e "\n--- 1/4 fomoxa-server ---"

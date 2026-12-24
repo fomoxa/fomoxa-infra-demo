@@ -5,8 +5,8 @@
 // model: OnlineList
 // codec: rpc
 // fingerprint: sha256:ee801c3d48e7979fad129b506b5589e732909f2be67e74881eb29c5d4f13733b
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T10:51:22Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -45,14 +45,15 @@ public static class OnlineListRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>
     public static void Decode(ref Reader reader, ref MyGame.Backend.Models.OnlineList value)
     {
-        int playersValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount();
+        int playersValueCount = reader.FieldAbsent() ? 0 : reader.ReadArrayCount(8);
         var playersValueList = ArrayField.Reuse(value.Players, playersValueCount);
+        int playersValueOuter = reader.EnterNested();
         for (int i = 0; i < playersValueCount; i++)
         {
             var element = i < playersValueList.Count ? playersValueList[i] : new MyGame.Backend.Models.OnlinePlayer();
@@ -66,6 +67,7 @@ public static class OnlineListRpcCodec
                 playersValueList.Add(element);
             }
         }
+        reader.LeaveNested(playersValueOuter);
         ArrayField.Trim(playersValueList, playersValueCount);
         value.Players = playersValueList;
     }

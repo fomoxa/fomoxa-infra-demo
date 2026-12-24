@@ -5,8 +5,8 @@
 // model: SocialRequest
 // codec: rpc
 // fingerprint: sha256:d8e3bcf428b7612df350b60eefc6f24443116c69161462210ad995dd8791d21c
-// fomoxac-version: 0.2.3
-// generated-at: 2026-11-01T11:18:30Z
+// fomoxac-version: 0.2.4
+// generated-at: 2026-12-24T10:30:02Z
 
 namespace Generated
 {
@@ -35,7 +35,7 @@ public static class SocialRequestRpcCodec
     /// Fields this codec does not carry are left as they were, which is what lets one
     /// model be split across several codecs.
     ///
-    /// A field the stream ended before takes its zero value (RFC-0002 §9.1); a field
+    /// In the outermost model, a field the stream ended before takes its zero value (RFC-0002 §9.1); a field
     /// the stream ended inside is an error. Bytes left over after the last field
     /// belong to a newer writer's model and are ignored.
     /// </remarks>
