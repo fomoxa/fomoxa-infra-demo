@@ -28,10 +28,10 @@ namespace MyGame.Backend
 
         public byte[] PodKey { get; set; } = Array.Empty<byte>();
 
-        /// <summary>File JSON lưu tài khoản khi không có Nakama (rỗng = chỉ trong bộ nhớ).</summary>
+        /// <summary>JSON file that stores accounts when Nakama is not used (empty = memory only).</summary>
         public string DataFile { get; set; } = "";
 
-        /// <summary>Địa chỉ HTTP /metrics cho Prometheus (rỗng = tắt).</summary>
+        /// <summary>Address of HTTP /metrics for Prometheus (empty = off).</summary>
         public string MetricsListen { get; set; } = "0.0.0.0:9610";
 
         public string NakamaUrl { get; set; } = "";

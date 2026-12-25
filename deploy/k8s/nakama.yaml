@@ -5,17 +5,17 @@ metadata:
   namespace: fomoxa
 data:
   main.lua: |
-    -- Module cho Nakama: ghép 2 người chơi vào cùng một room rồi phát ticket.
-    -- Hỗ trợ cả room cụ thể (arena:1) và tự động cấp room từ pool (arena:1 .. arena:4).
+    -- Nakama module: pairs 2 players into the same room and issues a ticket.
+    -- Handles both a specific room (arena:1) and automatic assignment from a pool (arena:1 .. arena:4).
     --
-    -- Nakama nạp file này như một script (không có InitModule); RPC đăng ký khi nạp.
-    -- Chạy trong Nakama, mount từ deploy/nakama -> /nakama/data.
+    -- Nakama loads this file as a script (there is no InitModule); the RPCs are registered while it loads.
+    -- Runs inside Nakama, mounted from deploy/nakama to /nakama/data.
     --
-    -- RPC cho client (Bearer token):
+    -- RPCs for the client (Bearer token):
     --   find_match  { "room": "auto" }     -> { status = "waiting", room = "auto" }
     --                                        { status = "matched", room = "arena:1", ticket = "...", exp }
-    --   poll_match  { "room": "auto" }     -> như trên
-    -- RPC cho backend (http_key), không lộ ra client:
+    --   poll_match  { "room": "auto" }     -> same as above
+    -- RPCs for the backend (http_key), never exposed to clients:
     --   verify_ticket { "ticket": "...", "room": "arena:1", "user_id": "..." }
     --     -> { ok = true, room = "...", exp = <unix> }
 
@@ -27,7 +27,8 @@ data:
     local TICKET = "match_ticket"
     local ROOMSTAT = "room_stat"
     local TICKET_TTL = 120
-    local QUEUE_TTL = 30
+    -- How long a player stays in the queue. Equal to MatchTimeout in the backend: after that the player has given up.
+    local QUEUE_TTL = 15
 
     local ROOM_POOL = { "arena:1", "arena:2", "arena:3", "arena:4" }
     local POOL_COUNTER_KEY = "pool:counter"
@@ -48,7 +49,7 @@ data:
     end
 
     local function backend_only(ctx)
-        -- Gọi bằng http_key thì ctx.user_id rỗng; người chơi (Bearer) bị từ chối.
+        -- With http_key, ctx.user_id is empty; players (Bearer) are rejected.
         if ctx.user_id ~= nil and ctx.user_id ~= "" then
             error({ "only the backend may call this RPC", 7 })
         end
@@ -79,7 +80,7 @@ data:
         nk.storage_write({ record })
     end
 
-    -- pool: danh sách room thực sự có pod (backend gửi kèm); không có thì dùng ROOM_POOL cố định.
+    -- pool: rooms that really have a pod (sent by the backend); without it the fixed ROOM_POOL is used.
     local function next_pool_room(pool)
         local rooms = ROOM_POOL
         if type(pool) == "table" and #pool > 0 then
@@ -110,20 +111,20 @@ data:
 
         local result = { status = "matched", room = assigned_room, ticket = ticket, exp = exp }
 
-        -- Trạng thái room để list_rooms hiển thị
+        -- Room status, shown by list_rooms
         write_one(ROOMSTAT, assigned_room, { users = { first, second }, exp = exp }, "")
 
-        -- Lưu theo assigned_room
+        -- Stored by assigned_room
         write_one(RESULT, assigned_room .. ":" .. first, result, "")
         write_one(RESULT, assigned_room .. ":" .. second, result, "")
 
-        -- Lưu theo queue_key (nếu là auto pool)
+        -- Stored by queue_key (for the auto pool)
         if queue_key ~= assigned_room then
             write_one(RESULT, queue_key .. ":" .. first, result, "")
             write_one(RESULT, queue_key .. ":" .. second, result, "")
         end
 
-        -- Lưu theo user_id để fallback tra cứu nhanh
+        -- Stored by user_id for a quick fallback lookup
         write_one(RESULT, "user:" .. first, result, "")
         write_one(RESULT, "user:" .. second, result, "")
 
@@ -142,7 +143,7 @@ data:
         local user = ctx.user_id
         local stamp = os.time()
 
-        -- Bắt đầu một lượt ghép mới: bỏ kết quả cũ của người này để poll_match không trả về trận đã xong.
+        -- A new matchmaking attempt starts: drop this player's old result so that poll_match does not return a finished match.
         local stale = read_one(RESULT, queue_key .. ":" .. user)
         if stale and stale.value and stale.value.ticket then
             local fresh = read_one(RESULT, "user:" .. user)
@@ -163,15 +164,11 @@ data:
                 end
             end
 
-            -- Chưa có bản ghi: version "*" chỉ ghi khi chưa tồn tại. Với version rỗng Nakama không kiểm tra gì,
-            -- nên hai người xin cùng lúc cùng thấy hàng chờ trống và ghi đè lên nhau, không ai được ghép.
+            -- No record yet: version "*" writes only if the key does not exist. With an empty version Nakama checks nothing,
+            -- so two players asking at the same time would both see an empty queue, overwrite each other, and never be paired.
             local version = record and record.version or "*"
 
-            if waiting == user then
-                return respond({ status = "waiting", room = is_auto and "auto" or requested_room })
-            end
-
-            if waiting then
+            if waiting and waiting ~= user then
                 local cleared, clearError = pcall(write_one, QUEUE, queue_key, { user_id = "", since = 0 }, version)
                 if cleared then
                     local assigned_room = is_auto and next_pool_room(data.pool) or requested_room
@@ -201,8 +198,8 @@ data:
         local user = ctx.user_id
         local queue_key = is_auto and "pool:auto" or requested_room
 
-        -- Chỉ lấy kết quả của ĐÚNG hàng chờ này. Trước đây có fallback sang "user:<id>" nên người vừa ghép xong ở phòng cũ
-        -- (còn hạn 120 giây) xin phòng khác lại nhận nhầm kết quả cũ.
+        -- Only take the result of THIS queue. A fallback to "user:<id>" would give a player who was just matched in another room
+        -- (that result is valid for 120 seconds) the old result when they ask for a different room.
         local record = read_one(RESULT, queue_key .. ":" .. user)
 
         if record and record.value then
@@ -238,7 +235,7 @@ data:
             return respond({ ok = false, message = "ticket has expired" })
         end
 
-        -- Nếu data.room là auto hoặc rỗng thì bỏ qua check room
+        -- If data.room is auto or empty, skip the room check
         if data.room and not is_auto_room(data.room) and value.room ~= data.room then
             return respond({ ok = false, message = "ticket belongs to another room" })
         end
@@ -278,8 +275,8 @@ data:
         return false
     end
 
-    -- Cho backend (http_key): trạng thái các room trong pool để lobby hiển thị.
-    -- players = số người đang chờ hoặc đã được ghép (chưa phải số kết nối thật tại pod).
+    -- For the backend (http_key): status of the rooms in the pool, shown by the lobby.
+    -- players = players waiting or already matched (not the number of connections on the pod).
     local function list_rooms(ctx, payload)
         backend_only(ctx)
         local now = os.time()
@@ -305,7 +302,7 @@ data:
         return respond({ rooms = rooms })
     end
 
-    -- Kho key-value cho tài khoản / hồ sơ / bạn bè của backend (giá trị là chuỗi JSON do backend tự quản).
+    -- Key-value store for the backend's accounts, profiles and friends (values are JSON strings owned by the backend).
     local function kv_get(ctx, payload)
         backend_only(ctx)
         local data = decode(payload)
@@ -319,7 +316,7 @@ data:
         return respond({ found = true, value = record.value.v or "", version = record.version })
     end
 
-    -- version: "" = ghi đè, "*" = chỉ khi chưa tồn tại, khác = chỉ khi version khớp.
+    -- version: "" = overwrite, "*" = only if the key does not exist, anything else = only if the version matches.
     local function kv_put(ctx, payload)
         backend_only(ctx)
         local data = decode(payload)
@@ -452,7 +449,7 @@ metadata:
   name: nakama
   namespace: fomoxa
 spec:
-  # LoadBalancer de k3d map 7350 tu host vao Nakama trong cum (--port 7350:7350@loadbalancer)
+  # LoadBalancer so that k3d maps host port 7350 to Nakama in the cluster (--port 7350:7350@loadbalancer)
   type: LoadBalancer
   selector:
     app: nakama
@@ -460,7 +457,7 @@ spec:
     - name: api
       port: 7350
       targetPort: 7350
-    # Console 7351 KHONG mo ra ngoai: dung `kubectl port-forward -n fomoxa svc/nakama-console 7351:7351`.
+    # Console 7351 is NOT exposed: use `kubectl port-forward -n fomoxa svc/nakama-console 7351:7351`.
 ---
 apiVersion: v1
 kind: Service

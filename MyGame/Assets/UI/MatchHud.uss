@@ -1,4 +1,4 @@
-/* HUD trong trận (dùng chung màu sắc với Lobby.uss) */
+/* In-match HUD (shares its colors with Lobby.uss) */
 .hud-root {
     align-items: flex-start;
     justify-content: flex-start;
@@ -52,7 +52,7 @@
     color: rgb(150, 160, 185);
 }
 
-/* Gợi ý phím, chỉ hiện vài giây đầu khi vào trận */
+/* Key hints, shown only for the first few seconds of a match */
 .hud-hint {
     position: absolute;
     left: 14px;

@@ -1,7 +1,8 @@
-# Chay "cum gia" cho client Unity: directory gia (:9500) + backend gia (:9600) + cac pod that.
-# Khong can Docker, K8s, Nakama, Agones hay gateway. Chi can .NET 8 SDK.
-# Tham so them se truyen cho MockCluster, vi du: -ExtraArgs "--pods=2","--match-delay=3"
+# Runs the mock cluster for the Unity client: a mock directory (:9500), a mock backend (:9600) and real pods.
+# Needs no Docker, Kubernetes, Nakama, Agones or gateway. Only the .NET 8 SDK.
+# Every argument goes to MockCluster, for example: scripts\run-mock-cluster.ps1 --pods=2 --match-delay=3
 param(
+    [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs = @()
 )
 
@@ -21,3 +22,4 @@ if ($LASTEXITCODE -ne 0) { throw "build MockCluster failed" }
 
 Write-Host "=== Running mock cluster (Ctrl+C to stop) ===" -ForegroundColor Green
 dotnet .mock/cluster/MockCluster.dll "--server=.mock/server/MyGame.Server.dll" @ExtraArgs
+exit $LASTEXITCODE

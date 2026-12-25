@@ -1,6 +1,6 @@
-# Proxy TLS truoc backend: client noi vao cong 9643 bang TLS, nginx giai ma roi chuyen byte tho toi backend:9600.
-# fRPC cua backend khong tu ma hoa duong client-backend (mat khau dang nhap di qua day) nen day la lop bao ve.
-# Chung chi: Secret `fomoxa-tls` (scripts/gen-k8s-secrets sinh cert tu ky + in pin; production dung cert tu CA).
+# TLS proxy in front of the backend: clients connect to port 9643 with TLS, nginx decrypts and forwards the raw bytes to backend:9600.
+# The backend's fRPC does not encrypt the client-backend connection (login passwords go through it), so this is the protection.
+# Certificate: Secret `fomoxa-tls` (scripts/gen-k8s-secrets creates a self-signed one and prints the pin; use a CA certificate in production).
 apiVersion: v1
 kind: ConfigMap
 metadata:

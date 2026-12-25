@@ -42,7 +42,7 @@ public static class DemoScene
             launcher.port = 7777;
             launcher.encryptedTransport = encrypted;
 
-            // HUD trong trận (asset UI Toolkit). Sảnh nằm ở scene Lobby riêng.
+            // In-match HUD (a UI Toolkit asset). The lobby is in its own scene, Lobby.
             LobbyUiSetup.AddMatchHud(launcher);
 
             AssetDatabase.SaveAssets();
@@ -83,8 +83,8 @@ public static class DemoScene
     }
 
     /// <summary>
-    /// Scene sảnh: camera nền tối + RoomJoiner (kết nối backend, giữ phiên đăng nhập) + giao diện sảnh (asset).
-    /// Không chứa NetworkManager / sàn / nhân vật - những thứ đó chỉ được tải khi người chơi bấm vào một phòng.
+    /// The lobby scene: a camera with a dark background, RoomJoiner (backend connection and login session) and the lobby UI (asset).
+    /// It has no NetworkManager, floor or characters: those load only when the player clicks a room.
     /// </summary>
     private static void BuildLobby()
     {
@@ -107,7 +107,7 @@ public static class DemoScene
 
         EditorSceneManager.SaveScene(lobby, LobbyScenePath);
 
-        // Sảnh là scene đầu tiên của bản build; Game được tải khi bấm vào phòng.
+        // The lobby is the first scene of the build; Game loads when a room is clicked.
         EditorBuildSettings.scenes = new[]
         {
             new EditorBuildSettingsScene(LobbyScenePath, true),
@@ -184,7 +184,7 @@ public static class DemoScene
             pillar.GetComponent<Renderer>().sharedMaterial = Material("Pillar", new Color(0.75f, 0.4f, 0.2f));
         }
 
-        // Các bục nhảy xoắn ốc (hình học lấy từ Course - dùng chung với server). Màu đổi dần từ xanh sang đỏ theo độ cao.
+        // Jump platforms in a spiral (the geometry comes from Course, shared with the server). Colors go from blue to red with height.
         for (int step = 1; step <= MyGame.Network.Models.Course.Count; step++)
         {
             MyGame.Network.Models.Course.Platform(step, out float x, out float z, out float top);

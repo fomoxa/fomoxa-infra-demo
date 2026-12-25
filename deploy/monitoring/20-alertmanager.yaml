@@ -1,5 +1,5 @@
-# Alertmanager: mac dinh chi gom nhom canh bao (receiver "default" khong gui di dau).
-# De nhan thong bao that, sua `receivers` ben duoi (vi du Slack / webhook) roi:
+# Alertmanager: by default it only groups alerts (the "default" receiver sends nothing).
+# To get real notifications, edit `receivers` below (Slack or a webhook, for example), then:
 #   kubectl apply -f deploy/monitoring/20-alertmanager.yaml && kubectl rollout restart deploy/alertmanager -n monitoring
 apiVersion: v1
 kind: ConfigMap

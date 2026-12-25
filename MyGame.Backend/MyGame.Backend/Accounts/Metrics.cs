@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 namespace MyGame.Backend
 {
     /// <summary>
-    /// Metrics kiểu Prometheus (văn bản /metrics) không cần thư viện ngoài. Counter có nhãn + gauge tính khi được scrape.
-    /// Dùng chung cho backend thật và cụm giả.
+    /// Prometheus metrics (the /metrics text format) without an external library. Labelled counters, plus gauges computed on scrape.
+    /// Shared by the real backend and the mock cluster.
     /// </summary>
     public sealed class Metrics : IDisposable
     {
@@ -26,7 +26,7 @@ namespace MyGame.Backend
             this.prefix = prefix;
         }
 
-        /// <summary>Tăng counter, ví dụ Count("logins_total", "result=\"ok\",mode=\"login\"").</summary>
+        /// <summary>Increments a counter, for example Count("logins_total", "result=\"ok\",mode=\"login\"").</summary>
         public void Count(string name, string labels = "", long by = 1) =>
             counters.AddOrUpdate($"{name}|{labels}", by, (_, old) => old + by);
 
@@ -74,7 +74,7 @@ namespace MyGame.Backend
             return builder.ToString();
         }
 
-        /// <summary>Mở HTTP /metrics ở "host:port" (vd 0.0.0.0:9610). Lỗi (thiếu quyền, cổng bận) chỉ ghi log, không làm hỏng dịch vụ.</summary>
+        /// <summary>Serves HTTP /metrics at "host:port" (for example 0.0.0.0:9610). An error (no permission, port in use) is only logged and never breaks the service.</summary>
         public void Serve(string listen)
         {
             if (string.IsNullOrEmpty(listen))
@@ -109,7 +109,7 @@ namespace MyGame.Backend
                 try
                 {
                     HttpListenerContext context = await listener.GetContextAsync();
-                    byte[] body = Encoding.UTF8.GetBytes(context.Request.Url?.AbsolutePath == "/metrics" ? Render() : "fomoxa metrics: xem /metrics\n");
+                    byte[] body = Encoding.UTF8.GetBytes(context.Request.Url?.AbsolutePath == "/metrics" ? Render() : "fomoxa metrics: see /metrics\n");
                     context.Response.ContentType = "text/plain; version=0.0.4; charset=utf-8";
                     context.Response.ContentLength64 = body.Length;
                     await context.Response.OutputStream.WriteAsync(body);

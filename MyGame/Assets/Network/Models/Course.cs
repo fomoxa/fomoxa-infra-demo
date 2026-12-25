@@ -3,10 +3,10 @@ using System;
 namespace MyGame.Network.Models
 {
     /// <summary>
-    /// Đường leo "bục nhảy": các bục xếp xoắn ốc, mỗi bục cao hơn bục trước <see cref="StepHeight"/>.
-    /// Dùng chung cho client Unity và server console nên chỉ chứa float và System - không phụ thuộc Unity.
-    /// Bục là "một chiều": nhảy xuyên từ dưới lên được, đáp xuống từ trên thì đứng được, nhưng đi ngang từ bên cạnh thì bị chặn.
-    /// Điểm của người chơi = số bậc (chỉ số bục) cao nhất đã đứng lên.
+    /// The jump course: platforms in a spiral, each one <see cref="StepHeight"/> higher than the one before.
+    /// Shared by the Unity client and the console server, so it uses only float and System, with no Unity dependency.
+    /// Platforms are one-way: you can jump through from below and land on top, but walking into the side is blocked.
+    /// A player's score is the highest step (platform index) stood on.
     /// </summary>
     public static class Course
     {
@@ -24,7 +24,7 @@ namespace MyGame.Network.Models
         public const float PlayerRadius = 0.5f;
         public const float PlayerHeight = 2f;
 
-        /// <summary>Tâm capsule cao hơn chân đúng một nửa chiều cao.</summary>
+        /// <summary>The center of the capsule is half its height above the feet.</summary>
         public const float HalfHeight = PlayerHeight / 2f;
 
         private const float Epsilon = 0.05f;
@@ -42,7 +42,7 @@ namespace MyGame.Network.Models
             }
         }
 
-        /// <summary>Bục thứ <paramref name="step"/> (1..Count): tâm X, Z và độ cao mặt trên.</summary>
+        /// <summary>Platform <paramref name="step"/> (1..Count): center X, Z and the height of the top.</summary>
         public static void Platform(int step, out float x, out float z, out float top)
         {
             x = CenterX[step - 1];
@@ -50,7 +50,7 @@ namespace MyGame.Network.Models
             top = step * StepHeight;
         }
 
-        /// <summary>Độ cao mặt đất dưới chân: mặt trên cao nhất của bục mà chân đang ở trên hoặc ngang; không có thì 0 (sàn).</summary>
+        /// <summary>Ground height under the feet: the highest platform top at or below the feet, or 0 (the floor) when there is none.</summary>
         public static float GroundHeight(float x, float z, float feetY)
         {
             float ground = 0f;
@@ -66,7 +66,7 @@ namespace MyGame.Network.Models
             return ground;
         }
 
-        /// <summary>Chỉ số bục (1..Count) mà người chơi đang đứng trên đó; 0 nếu đang ở sàn.</summary>
+        /// <summary>Index (1..Count) of the platform the player stands on; 0 on the floor.</summary>
         public static int StepAt(float x, float z, float feetY)
         {
             for (int i = Count - 1; i >= 0; i--)
@@ -81,7 +81,7 @@ namespace MyGame.Network.Models
             return 0;
         }
 
-        /// <summary>Đi tới (x, z) ở độ cao chân này có đâm ngang vào thân một bục không.</summary>
+        /// <summary>Whether moving to (x, z) with the feet at this height runs into the side of a platform.</summary>
         public static bool Blocked(float x, float z, float feetY)
         {
             for (int i = 0; i < Count; i++)
@@ -99,8 +99,8 @@ namespace MyGame.Network.Models
         }
 
         /// <summary>
-        /// Một tick di chuyển + nhảy: dùng chung cho Unity (host) và server console để hai bên luôn cho cùng kết quả.
-        /// (dirX, dirZ) đã được giới hạn độ dài ≤ 1.
+        /// One tick of movement and jumping: shared by Unity (host) and the console server, so both always give the same result.
+        /// (dirX, dirZ) is already limited to length 1 or less.
         /// </summary>
         public static void Simulate(ref float x, ref float feet, ref float z, ref float vy, float dirX, float dirZ, bool jump, float dt)
         {
@@ -108,7 +108,7 @@ namespace MyGame.Network.Models
             float nz = Math.Min(Bounds, Math.Max(-Bounds, z + dirZ * Speed * dt));
             if (Blocked(nx, nz, feet))
             {
-                // Trượt dọc theo cạnh bục nếu một trục còn đi được.
+                // Slide along the platform edge when one axis is still free.
                 if (!Blocked(nx, z, feet))
                 {
                     nz = z;

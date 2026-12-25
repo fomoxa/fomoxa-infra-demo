@@ -29,8 +29,7 @@ namespace MyGame.Backend.Models
         public string NewPassword { get; set; } = "";
     }
 
-    /// <summary>Rỗng = hồ sơ của chính mình.</summary>
-    /// <summary>Lấy mã khôi phục vừa được cấp (chỉ lấy được một lần, trong 10 phút sau khi đăng ký / khôi phục).</summary>
+    /// <summary>Fetches the recovery code that was just issued (once, within 10 minutes after a registration or a recovery).</summary>
     [Network]
     [Codec("rpc")]
     public class RecoveryCodeRequest
@@ -41,6 +40,7 @@ namespace MyGame.Backend.Models
     [Codec("rpc")]
     public class ProfileRequest
     {
+        /// <summary>Empty = your own profile.</summary>
         [Network("string")]
         [Codec("rpc")]
         public string Player { get; set; } = "";
@@ -155,7 +155,7 @@ namespace MyGame.Backend.Models
         public string Room { get; set; } = "";
     }
 
-    /// <summary>Một dòng bảng điểm: Steps = số bậc cao nhất trong trận này, Best = kỷ lục cá nhân.</summary>
+    /// <summary>One line of the scoreboard: Steps = highest step in this match, Best = personal record.</summary>
     [Network]
     [Codec("rpc")]
     public class ScoreEntry
@@ -204,7 +204,7 @@ namespace MyGame.Backend.Models
         public uint Steps { get; set; }
     }
 
-    /// <summary>Pod báo bảng điểm của một phòng lên backend.</summary>
+    /// <summary>A pod reports the scoreboard of a room to the backend.</summary>
     [Network]
     [Codec("rpc")]
     public class ScoreReport

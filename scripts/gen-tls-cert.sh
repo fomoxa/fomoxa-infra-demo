@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sinh chung chi TLS tu ky cho proxy TLS truoc backend (cong 9643) va in van tay SHA-256 de client "pin".
-# Production nen dung chung chi do CA cong cong cap (cert-manager / Let's Encrypt) thay cho file nay;
-# khi do client khong can pin (de trong Tls Pin Sha256).
+# Creates a self-signed TLS certificate for the TLS proxy in front of the backend (port 9643) and prints its SHA-256 fingerprint for the client to pin.
+# In production use a certificate from a public CA (cert-manager / Let's Encrypt) in its place;
+# the client then needs no pin (leave Tls Pin Sha256 empty).
 #   TLS_HOST=game.example.com ./scripts/gen-tls-cert.sh
 set -euo pipefail
 

@@ -5,9 +5,9 @@ BASE="${1:-http://127.0.0.1:7350}"
 HTTP_KEY="${2:-}"
 SERVER_KEY="${3:-}"
 
-# Canh bao neu cong 7350 dang duoc giu boi Nakama cua docker compose (khong phai cum k3d)
+# Warn when port 7350 is held by the Nakama of docker compose (and not by the k3d cluster)
 if [[ "$BASE" == *"127.0.0.1:7350"* ]] && command -v docker >/dev/null 2>&1; then
-    owner="$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '[:]7350->' | awk '{print $1}' || true)"
+    owner="$(docker ps --filter publish=7350 --format '{{.Names}}' | head -1)"
     if [[ -n "$owner" ]]; then
         echo "Note: port 7350 points to container '$owner'."
         if [[ "$owner" != k3d-* ]]; then
@@ -73,7 +73,7 @@ rpc_key() {
         -d "$data"
 }
 
-echo "=== P5.5 check: matchmaking auto-assigns rooms from a pool (>= 4 clients, bash) ==="
+echo "=== Matchmaking pool check: auto assigns rooms from a pool (>= 4 clients, bash) ==="
 
 echo "1/4 Resetting auto pool..."
 rpc_key "reset_match" '{"room":"auto"}' >/dev/null
@@ -152,5 +152,5 @@ if ! echo "$V1" | grep -q '"ok":true' || ! echo "$V2" | grep -q '"ok":true'; the
 fi
 
 echo -e "\nBoth tickets verified successfully!"
-echo "=== P5.5 DoD COMPLETED SUCCESSFULLY! ==="
+echo "=== MATCHMAKING POOL CHECK PASSED ==="
 

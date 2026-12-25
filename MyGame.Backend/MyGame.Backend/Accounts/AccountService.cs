@@ -78,8 +78,8 @@ namespace MyGame.Backend.Accounts
     }
 
     /// <summary>
-    /// Tài khoản, mật khẩu (PBKDF2-SHA256), mã khôi phục, hồ sơ và bạn bè. Toàn bộ trạng thái nằm trong <see cref="IKeyValueStore"/>
-    /// nên dùng chung được cho backend thật (Nakama storage) và cụm giả (bộ nhớ / file).
+    /// Accounts, passwords (PBKDF2-SHA256), recovery codes, profiles and friends. All state lives in <see cref="IKeyValueStore"/>,
+    /// so the real backend (Nakama storage) and the mock cluster (memory / file) share this class.
     /// </summary>
     public sealed class AccountService
     {
@@ -105,20 +105,20 @@ namespace MyGame.Backend.Accounts
             this.store = store;
         }
 
-        /// <summary>Tên chuẩn hoá (chữ thường) dùng làm khoá và làm principal.</summary>
+        /// <summary>Normalized (lowercase) name, used as the key and as the principal.</summary>
         public static string Canonical(string name) => (name ?? "").Trim().ToLowerInvariant();
 
         public static bool IsValidName(string name) => ValidName.IsMatch(name ?? "");
 
-        // ---------------------------------------------------------------- tài khoản
+        // ---------------------------------------------------------------- accounts
 
-        /// <summary>Tạo tài khoản. Trả về mã khôi phục - chỉ hiện đúng một lần, hãy cho người chơi lưu lại.</summary>
+        /// <summary>Creates an account. Returns the recovery code, which is shown exactly once: let the player save it.</summary>
         public async Task<string> RegisterAsync(string name, string password)
         {
             name = (name ?? "").Trim();
             if (!IsValidName(name))
             {
-                throw new AccountException(AccountError.InvalidName, "tên chỉ gồm chữ, số, '_' hoặc '-', dài 3-24 ký tự");
+                throw new AccountException(AccountError.InvalidName, "a name has 3 to 24 characters: letters, digits, '_' or '-'");
             }
 
             CheckPassword(password);
@@ -127,19 +127,19 @@ namespace MyGame.Backend.Accounts
             bool created = await store.PutAsync(Accounts, Canonical(name), JsonSerializer.Serialize(record, Json), "*");
             if (!created)
             {
-                throw new AccountException(AccountError.NameTaken, "tên này đã có người dùng");
+                throw new AccountException(AccountError.NameTaken, "this name is already taken");
             }
 
             return recovery;
         }
 
-        /// <summary>Kiểm tra mật khẩu; trả về tên hiển thị.</summary>
+        /// <summary>Checks the password; returns the display name.</summary>
         public async Task<string> LoginAsync(string name, string password)
         {
             string key = Canonical(name);
             if (!IsValidName(key))
             {
-                throw new AccountException(AccountError.BadCredentials, "sai tên hoặc mật khẩu");
+                throw new AccountException(AccountError.BadCredentials, "wrong name or password");
             }
 
             string failureKey = LoginFailures(key);
@@ -148,16 +148,16 @@ namespace MyGame.Backend.Accounts
             AccountRecord? account = row == null ? null : JsonSerializer.Deserialize<AccountRecord>(row.Json, Json);
             if (account == null)
             {
-                // Vẫn tốn thời gian băm để không lộ tên nào tồn tại qua thời gian phản hồi.
+                // Spend the hashing time anyway, so the response time does not reveal which names exist.
                 Hash(password ?? "", new byte[16]);
                 RegisterFailure(failureKey);
-                throw new AccountException(AccountError.BadCredentials, "sai tên hoặc mật khẩu");
+                throw new AccountException(AccountError.BadCredentials, "wrong name or password");
             }
 
             if (!Matches(password ?? "", account.Salt, account.Hash))
             {
                 RegisterFailure(failureKey);
-                throw new AccountException(AccountError.BadCredentials, "sai tên hoặc mật khẩu");
+                throw new AccountException(AccountError.BadCredentials, "wrong name or password");
             }
 
             ClearFailures(failureKey);
@@ -173,7 +173,7 @@ namespace MyGame.Backend.Accounts
             string key = Canonical(name);
             for (int attempt = 0; attempt < 4; attempt++)
             {
-                KvRecord row = await store.GetAsync(Accounts, key) ?? throw new AccountException(AccountError.NotFound, "không có tài khoản");
+                KvRecord row = await store.GetAsync(Accounts, key) ?? throw new AccountException(AccountError.NotFound, "no such account");
                 AccountRecord account = JsonSerializer.Deserialize<AccountRecord>(row.Json, Json)!;
                 byte[] salt = RandomNumberGenerator.GetBytes(16);
                 account.Salt = Convert.ToBase64String(salt);
@@ -184,17 +184,17 @@ namespace MyGame.Backend.Accounts
                 }
             }
 
-            throw new AccountException(AccountError.Conflict, "tài khoản đang được cập nhật, thử lại");
+            throw new AccountException(AccountError.Conflict, "the account is being updated, try again");
         }
 
-        /// <summary>Đặt lại mật khẩu bằng mã khôi phục. Trả về mã khôi phục MỚI (mã cũ hết hiệu lực).</summary>
+        /// <summary>Resets the password with the recovery code. Returns a NEW recovery code (the old one stops working).</summary>
         public async Task<string> RecoverAsync(string name, string recoveryCode, string newPassword)
         {
             CheckPassword(newPassword);
             string key = Canonical(name);
             if (!IsValidName(key))
             {
-                throw new AccountException(AccountError.BadRecoveryCode, "tên hoặc mã khôi phục không đúng");
+                throw new AccountException(AccountError.BadRecoveryCode, "wrong name or recovery code");
             }
 
             string failureKey = RecoveryFailures(key);
@@ -212,7 +212,7 @@ namespace MyGame.Backend.Accounts
                 if (account == null || !Matches(normalized, account.RecoverySalt, account.RecoveryHash))
                 {
                     RegisterFailure(failureKey);
-                    throw new AccountException(AccountError.BadRecoveryCode, "tên hoặc mã khôi phục không đúng");
+                    throw new AccountException(AccountError.BadRecoveryCode, "wrong name or recovery code");
                 }
 
                 string fresh = NewRecoveryCode();
@@ -226,10 +226,10 @@ namespace MyGame.Backend.Accounts
                 }
             }
 
-            throw new AccountException(AccountError.Conflict, "tài khoản đang được cập nhật, thử lại");
+            throw new AccountException(AccountError.Conflict, "the account is being updated, try again");
         }
 
-        // ---------------------------------------------------------------- hồ sơ & kỷ lục
+        // ---------------------------------------------------------------- profile and records
 
         public async Task<ProfileView> GetProfileAsync(string name)
         {
@@ -237,7 +237,7 @@ namespace MyGame.Backend.Accounts
             KvRecord? row = await store.GetAsync(Accounts, key);
             if (row == null)
             {
-                throw new AccountException(AccountError.NotFound, "không có người chơi này");
+                throw new AccountException(AccountError.NotFound, "no such player");
             }
 
             AccountRecord account = JsonSerializer.Deserialize<AccountRecord>(row.Json, Json)!;
@@ -245,7 +245,7 @@ namespace MyGame.Backend.Accounts
             return new ProfileView { Name = account.Name, BestSteps = profile.BestSteps, Matches = profile.Matches, CreatedUnix = account.CreatedUnix };
         }
 
-        /// <summary>Cập nhật kỷ lục số bậc nhảy cao nhất; trả về true nếu phá kỷ lục. Người chơi chưa có tài khoản bị bỏ qua.</summary>
+        /// <summary>Updates the record for the highest step; returns true for a new record. Players without an account are skipped.</summary>
         public async Task<bool> RecordStepsAsync(string name, uint steps)
         {
             string key = Canonical(name);
@@ -274,7 +274,7 @@ namespace MyGame.Backend.Accounts
             return false;
         }
 
-        /// <summary>Đếm một trận đã chơi (gọi khi người chơi xuất hiện lần đầu trong một phòng).</summary>
+        /// <summary>Counts one match played (called when a player first appears in a room).</summary>
         public async Task RecordMatchAsync(string name)
         {
             string key = Canonical(name);
@@ -298,23 +298,23 @@ namespace MyGame.Backend.Accounts
 
         public async Task<uint> BestStepsAsync(string name) => (await ReadProfile(Canonical(name)))?.BestSteps ?? 0;
 
-        // ---------------------------------------------------------------- bạn bè
+        // ---------------------------------------------------------------- friends
 
         public async Task<SocialRecord> GetSocialAsync(string name) => (await ReadSocial(Canonical(name))).Record;
 
-        /// <summary>Gửi lời mời kết bạn; nếu đối phương đã mời mình thì thành bạn luôn.</summary>
+        /// <summary>Sends a friend request; if the other player already sent one, the two become friends at once.</summary>
         public async Task RequestFriendAsync(string from, string to)
         {
             string a = Canonical(from);
             string b = Canonical(to);
             if (a == b)
             {
-                throw new AccountException(AccountError.Invalid, "không thể kết bạn với chính mình");
+                throw new AccountException(AccountError.Invalid, "you cannot befriend yourself");
             }
 
             if (await store.GetAsync(Accounts, b) == null)
             {
-                throw new AccountException(AccountError.NotFound, "không có người chơi này");
+                throw new AccountException(AccountError.NotFound, "no such player");
             }
 
             SocialRecord mine = (await ReadSocial(a)).Record;
@@ -340,14 +340,14 @@ namespace MyGame.Backend.Accounts
             SocialRecord mine = (await ReadSocial(a)).Record;
             if (!mine.Incoming.Contains(b))
             {
-                throw new AccountException(AccountError.NotFound, "không có lời mời từ người này");
+                throw new AccountException(AccountError.NotFound, "there is no request from this player");
             }
 
             await Mutate(a, s => { s.Incoming.Remove(b); s.Outgoing.Remove(b); AddUnique(s.Friends, b); });
             await Mutate(b, s => { s.Outgoing.Remove(a); s.Incoming.Remove(a); AddUnique(s.Friends, a); });
         }
 
-        /// <summary>Từ chối lời mời (mình nhận) hoặc rút lại lời mời (mình gửi).</summary>
+        /// <summary>Declines a request you received, or withdraws a request you sent.</summary>
         public async Task DeclineFriendAsync(string me, string other)
         {
             string a = Canonical(me);
@@ -366,7 +366,7 @@ namespace MyGame.Backend.Accounts
 
         public async Task<bool> AreFriendsAsync(string a, string b) => (await ReadSocial(Canonical(a))).Record.Friends.Contains(Canonical(b));
 
-        // ---------------------------------------------------------------- nội bộ
+        // ---------------------------------------------------------------- internals
 
         private async Task<ProfileRecord?> ReadProfile(string key)
         {
@@ -392,7 +392,7 @@ namespace MyGame.Backend.Accounts
                 }
             }
 
-            throw new AccountException(AccountError.Conflict, "đang cập nhật danh sách bạn, thử lại");
+            throw new AccountException(AccountError.Conflict, "the friend list is being updated, try again");
         }
 
         private static void AddUnique(List<string> list, string value)
@@ -407,12 +407,12 @@ namespace MyGame.Backend.Accounts
         {
             if (string.IsNullOrEmpty(password) || password.Length < MinPassword)
             {
-                throw new AccountException(AccountError.WeakPassword, $"mật khẩu phải có ít nhất {MinPassword} ký tự");
+                throw new AccountException(AccountError.WeakPassword, $"the password needs at least {MinPassword} characters");
             }
 
             if (password.Length > MaxPassword)
             {
-                throw new AccountException(AccountError.WeakPassword, $"mật khẩu tối đa {MaxPassword} ký tự");
+                throw new AccountException(AccountError.WeakPassword, $"the password can have at most {MaxPassword} characters");
             }
         }
 
@@ -443,7 +443,7 @@ namespace MyGame.Backend.Accounts
 
         private static string NormalizeCode(string? code) => (code ?? "").Replace("-", "").Replace(" ", "").ToUpperInvariant();
 
-        /// <summary>Mã khôi phục dạng XXXX-XXXX-XXXX-XXXX (16 ký tự, ~80 bit).</summary>
+        /// <summary>Recovery code in the form XXXX-XXXX-XXXX-XXXX (16 characters, about 80 bits).</summary>
         private static string NewRecoveryCode()
         {
             var builder = new StringBuilder(19);
@@ -470,7 +470,7 @@ namespace MyGame.Backend.Accounts
             {
                 if (failures.TryGetValue(key, out var entry) && entry.Count >= MaxFailures && DateTime.UtcNow < entry.Until)
                 {
-                    throw new AccountException(AccountError.Locked, "thử sai quá nhiều lần, đợi một phút rồi thử lại");
+                    throw new AccountException(AccountError.Locked, "too many wrong tries, wait a minute and try again");
                 }
             }
         }

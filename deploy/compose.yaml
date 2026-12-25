@@ -1,8 +1,8 @@
-# Postgres + Nakama cho cụm test local (P4).
-# Chạy từ thư mục deploy/:  docker compose up -d
+# Postgres and Nakama for the local test cluster.
+# Run from deploy/:  docker compose up -d
 # Console: http://127.0.0.1:7351  (admin / password: admin)
 # API:     http://127.0.0.1:7350
-# Module Lua: ./nakama/modules -> /nakama/data/modules
+# Lua module: ./nakama/modules -> /nakama/data/modules
 
 name: fomoxa-test
 

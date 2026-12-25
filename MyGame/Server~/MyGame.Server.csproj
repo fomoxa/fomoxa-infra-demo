@@ -10,8 +10,8 @@
     <RollForward>Major</RollForward>
     <AssemblyName>MyGame.Server</AssemblyName>
     <RootNamespace>MyGame.Server</RootNamespace>
-    <!-- Source vendor của com.fomoxa.rpc dùng `string?` mà không bật #nullable:
-         cảnh báo CS8632 không phải lỗi của code game. -->
+    <!-- The vendored source of com.fomoxa.rpc uses `string?` without enabling #nullable:
+         warning CS8632 does not come from the game code. -->
     <NoWarn>$(NoWarn);CS8632</NoWarn>
     <Game>..</Game>
     <Deps>$(MSBuildThisFileDirectory)../../server-deps</Deps>

@@ -18,17 +18,25 @@ if (-not (Test-Path $player)) {
 
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 
-# kubectl: mac dinh dung kubectl cua Windows. Khi chay tu test-p5.sh (WSL) se dat
-# FOMOXA_KUBECTL_WSL=1 de goi kubectl trong WSL (noi co kubeconfig cua k3d).
+# A Unity player does not start from a network path such as \\wsl.localhost, so a player inside WSL runs from a copy.
+if ($player.StartsWith("\\")) {
+    $localBuild = Join-Path $env:TEMP "fomoxa-infra-demo-player"
+    robocopy (Split-Path -Parent $player) $localBuild /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "copying the player to $localBuild failed (robocopy exit $LASTEXITCODE)" }
+    $player = Join-Path $localBuild "MyGame.exe"
+}
+
+# kubectl: the Windows kubectl by default. test-p5.sh (WSL) sets FOMOXA_KUBECTL_WSL
+# to the path of the kubectl inside WSL (where the k3d kubeconfig is).
+# This function has no param block: with one, PowerShell reads kubectl's -o as an ambiguous parameter of its own.
 function Invoke-Kube {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$KubeArgs)
-    if ($env:FOMOXA_KUBECTL_WSL -eq "1") {
-        $out = & wsl.exe -e kubectl @KubeArgs
+    if ($env:FOMOXA_KUBECTL_WSL) {
+        $out = & wsl.exe -d $env:FOMOXA_KUBECTL_DISTRO -e $env:FOMOXA_KUBECTL_WSL @args
     }
     else {
-        $out = & kubectl @KubeArgs
+        $out = & kubectl @args
     }
-    if ($LASTEXITCODE -ne 0) { throw "kubectl $($KubeArgs -join ' ') failed (exit $LASTEXITCODE)" }
+    if ($LASTEXITCODE -ne 0) { throw "kubectl $($args -join ' ') failed (exit $LASTEXITCODE)" }
     return $out
 }
 
@@ -50,13 +58,13 @@ function Wait-For {
     throw "pattern '$Pattern' not found in $Log after $Seconds seconds"
 }
 
-Write-Host "=== P5 DoD check: game server running on K8s + Agones ===" -ForegroundColor Cyan
+Write-Host "=== Game server check on Kubernetes + Agones ===" -ForegroundColor Cyan
 
 # 1. Check the GameServers in the K8s cluster
 Write-Host "`n1/4 Checking GameServer state before joining..." -ForegroundColor Yellow
 $gs = (Invoke-Kube get gs -n fomoxa -o json) -join "`n" | ConvertFrom-Json
 if (-not $gs -or -not $gs.items -or $gs.items.Count -lt 2) {
-    throw "K8s cluster has no enough GameServers in namespace fomoxa. Run k8s-up first."
+    throw "K8s cluster does not have enough GameServers in namespace fomoxa. Run k8s-up first."
 }
 $allocatedBefore = Get-AllocatedCount
 if ($allocatedBefore -ne 0) {
@@ -140,4 +148,4 @@ finally {
     }
 }
 
-Write-Host "`n=== P5 DoD COMPLETED SUCCESSFULLY! ===" -ForegroundColor Green
+Write-Host "`n=== GAME SERVER CHECK PASSED ===" -ForegroundColor Green

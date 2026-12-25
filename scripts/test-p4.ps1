@@ -4,11 +4,11 @@ param(
     [int]$JoinTimeoutSeconds = 40
 )
 
-# Kiểm chứng DoD của P4 trên cụm đang chạy (scripts/start-cluster.ps1):
-#   1. 2 client ghép trận qua Nakama -> cùng ticket -> cùng pod -> thấy nhau
-#   2. room không có ai ghép -> FAILED_PRECONDITION
+# Checks a running cluster (scripts/start-cluster.ps1) with matchmaking:
+#   1. 2 clients are paired by Nakama -> same ticket -> same pod -> they see each other
+#   2. a room where nobody is paired -> FAILED_PRECONDITION
 #
-# Yêu cầu: Nakama + Postgres đang chạy, và cụm đã start với Nakama bật.
+# Requires Nakama and Postgres to be running, and the cluster started with Nakama on.
 
 $ErrorActionPreference = "Stop"
 

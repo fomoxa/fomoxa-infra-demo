@@ -32,13 +32,13 @@ kubectl create secret generic fomoxa-pod-key \
     --from-file=pod="$SECRETS_DIR/directory/pod" \
     --dry-run=client -o yaml | kubectl apply -f -
 
-# Pod -> backend (PodGate.ReportRoom): chi key backend-pod, khong chua key directory cua backend.
+# Pod -> backend (PodGate.ReportRoom): only the backend-pod key, without the backend's directory key.
 kubectl create secret generic fomoxa-backend-pod-key \
     --namespace="$NAMESPACE" \
     --from-file=backend-pod="$SECRETS_DIR/backend-pod" \
     --dry-run=client -o yaml | kubectl apply -f -
 
-# Nakama: server key, http key, console, ma hoa session va mat khau DB (thay cho cac gia tri mac dinh)
+# Nakama: server key, http key, console, session encryption and database password (in place of the defaults)
 kubectl create secret generic fomoxa-nakama \
     --namespace="$NAMESPACE" \
     --from-file=server-key="$SECRETS_DIR/nakama/server-key" \
@@ -49,7 +49,7 @@ kubectl create secret generic fomoxa-nakama \
     --from-file=db-password="$SECRETS_DIR/nakama/db-password" \
     --dry-run=client -o yaml | kubectl apply -f -
 
-# TLS cho cong 9643 (proxy TLS truoc backend)
+# TLS for port 9643 (the TLS proxy in front of the backend)
 if [[ ! -f "$SECRETS_DIR/tls/tls.crt" ]]; then
     bash "$REPO_ROOT/scripts/gen-tls-cert.sh" >/dev/null
 fi

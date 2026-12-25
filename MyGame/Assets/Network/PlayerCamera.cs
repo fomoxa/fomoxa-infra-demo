@@ -3,10 +3,10 @@ using UnityEngine;
 namespace MyGame.Network
 {
     /// <summary>
-    /// Camera đuổi theo sau lưng người chơi của mình (góc nhìn thứ ba), thay cho camera nhìn thẳng xuống từ trên cao.
-    /// Xoay: giữ chuột phải kéo, hoặc phím Q / E. Zoom: lăn chuột. Có tránh vật cản (bục) bằng cách kéo camera vào gần.
-    /// Di chuyển (WASD) tính theo hướng camera: xem <see cref="Yaw"/> trong Player.Gather.
-    /// Trước khi có nhân vật (đang kết nối), camera quay quanh khu vực bục để có cái nhìn tổng quan.
+    /// Third-person camera that follows behind your own player.
+    /// Rotate: drag with the right mouse button, or Q / E. Zoom: mouse wheel. It avoids obstacles (platforms) by moving closer.
+    /// Movement (WASD) is relative to the camera: see <see cref="Yaw"/>, used by Player.GatherInput.
+    /// Until there is a character (still connecting), the camera circles the platforms to give an overview.
     /// </summary>
     public sealed class PlayerCamera : MonoBehaviour
     {
@@ -25,7 +25,7 @@ namespace MyGame.Network
         private float pitch = 22f;
         private float idleSince;
 
-        /// <summary>Hướng nhìn ngang của camera (độ); client dùng để xoay đầu vào di chuyển. 0 khi chưa có camera.</summary>
+        /// <summary>Horizontal view direction of the camera (degrees); the client uses it to rotate the movement input. 0 without a camera.</summary>
         public static float Yaw => active != null ? active.yaw : 0f;
 
         private void OnEnable()
@@ -61,7 +61,7 @@ namespace MyGame.Network
             }
             else
             {
-                // Chưa có nhân vật: quay chậm quanh tâm sàn để nhìn bao quát các bục.
+                // No character yet: circle slowly around the center of the floor to show all the platforms.
                 yaw += 6f * Time.unscaledDeltaTime;
                 pivot = new Vector3(0f, 8f, 0f);
                 arm = 26f;

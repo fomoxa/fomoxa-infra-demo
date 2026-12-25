@@ -2,31 +2,31 @@
     <Style src="Lobby.uss" />
     <Style src="MatchHud.uss" />
     <ui:VisualElement name="root" class="root hud-root">
-        <ui:Label name="hud-hint" text="Esc / Tab: menu và bảng điểm  ·  Space: nhảy  ·  Chuột phải hoặc Q / E: xoay camera" class="hud-hint" />
+        <ui:Label name="hud-hint" text="Esc / Tab: menu and scoreboard  ·  Space: jump  ·  Right mouse button or Q / E: rotate the camera" class="hud-hint" />
         <ui:VisualElement name="hud-card" class="card hud-card">
-            <!-- Đang trong trận -->
+            <!-- In a match -->
             <ui:VisualElement name="match-panel" class="panel">
                 <ui:Label name="match-title" text="" class="subtitle" />
                 <ui:Label name="match-state" text="" class="hint" />
-                <ui:Label text="Di chuyển: WASD / mũi tên (theo hướng camera)  ·  Nhảy: Space" class="hint" />
-                <ui:Label text="Camera: giữ chuột phải kéo hoặc Q / E để xoay  ·  lăn chuột để zoom" class="hint" />
+                <ui:Label text="Move: WASD / arrow keys (relative to the camera)  ·  Jump: Space" class="hint" />
+                <ui:Label text="Camera: drag with the right mouse button or Q / E to rotate  ·  mouse wheel to zoom" class="hint" />
 
-                <ui:Label text="Bảng điểm (số bậc cao nhất)" class="subtitle small" />
+                <ui:Label text="Scoreboard (highest step)" class="subtitle small" />
                 <ui:ScrollView name="score-list" class="score-list" />
-                <ui:Label name="score-empty" text="Chưa ai lên bục nào" class="hint" />
+                <ui:Label name="score-empty" text="Nobody has reached a platform yet" class="hint" />
 
-                <ui:Label name="invite-title" text="Mời bạn vào phòng" class="subtitle small" />
+                <ui:Label name="invite-title" text="Invite friends to this room" class="subtitle small" />
                 <ui:VisualElement name="invite-friends" />
 
-                <ui:Button name="leave-button" text="Thoát phòng (về sảnh)" class="button danger" />
+                <ui:Button name="leave-button" text="Leave room (back to the lobby)" class="button danger" />
             </ui:VisualElement>
 
-            <!-- Chưa có kết nối (mở scene Game trực tiếp để dev) -->
+            <!-- Not connected (the Game scene was opened directly for development) -->
             <ui:VisualElement name="dev-panel" class="panel">
-                <ui:Label text="Công cụ dev" class="subtitle" />
-                <ui:Button name="host-button" text="Host (server cục bộ + người chơi)" class="button" />
-                <ui:Button name="pod-button" text="Start pod (đăng ký với directory)" class="button" />
-                <ui:Button name="lobby-button" text="Về sảnh" class="button small" />
+                <ui:Label text="Dev tools" class="subtitle" />
+                <ui:Button name="host-button" text="Host (local server + player)" class="button" />
+                <ui:Button name="pod-button" text="Start pod (register with the directory)" class="button" />
+                <ui:Button name="lobby-button" text="Back to the lobby" class="button small" />
             </ui:VisualElement>
 
             <ui:Label name="status" text="" class="status" />

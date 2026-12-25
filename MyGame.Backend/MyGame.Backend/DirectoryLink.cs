@@ -50,13 +50,13 @@ namespace MyGame.Backend
                 {
                     Console.Error.WriteLine($"[Directory] Status.Internal: {problem.Status.Message} (details: {problem.Status.Details})");
                 }
-                // Giu nguyen status kem Details thay vi tao status moi lam mat Details
+                // Pass the status through with its Details; creating a new status would lose the Details
                 throw new RpcException(problem.Status);
             }
             catch (FormatException problem)
             {
                 Console.Error.WriteLine($"[Directory] FormatException: {problem.Message}");
-                throw new RpcException(new Status(StatusCode.Unavailable, $"du lieu directory khong hop le: {problem.Message}"));
+                throw new RpcException(new Status(StatusCode.Unavailable, $"invalid directory data: {problem.Message}"));
             }
             catch (ConnectException problem)
             {

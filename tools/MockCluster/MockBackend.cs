@@ -12,8 +12,8 @@ using MyGame.Backend.Models;
 namespace MockCluster
 {
     /// <summary>
-    /// Đăng nhập giả nhưng dùng đúng AccountService như backend thật: đăng ký (nhận mã khôi phục), đăng nhập, khôi phục,
-    /// đổi mật khẩu. Không mật khẩu (chỉ tên) vẫn vào được như khách. Dữ liệu trong bộ nhớ, hoặc file nếu có --data.
+    /// Mock login that uses the same AccountService as the real backend: register (with a recovery code), log in, recover,
+    /// change the password. A name without a password still gets in as a guest. Data is in memory, or in a file with --data.
     /// </summary>
     internal sealed class MockPlayers : IAuthenticator<PlayerLogin, PlayerWelcome>
     {
@@ -39,7 +39,7 @@ namespace MockCluster
             string name = (request.Player ?? "").Trim();
             if (!AccountService.IsValidName(name))
             {
-                throw new RpcException(Status.InvalidArgument("ten chi gom chu, so, '_' hoac '-', dai 3-24 ky tu"));
+                throw new RpcException(Status.InvalidArgument("a name has 3 to 24 characters: letters, digits, '_' or '-'"));
             }
 
             Console.WriteLine($"[Backend] {name} login (guest)");
@@ -47,7 +47,7 @@ namespace MockCluster
         }
     }
 
-    /// <summary>Cổng pod giả (9602): nhận bảng điểm từ các pod thật.</summary>
+    /// <summary>Mock pod port (9602): receives scoreboards from the real pods.</summary>
     internal sealed class MockPodGate : IPodGate
     {
         private readonly LobbyCore core;
@@ -58,7 +58,7 @@ namespace MockCluster
         }
 
         public Task<RoomTicket> TransferPlayer(CallContext context, TransferPlayerRequest request) =>
-            throw new RpcException(Status.FailedPrecondition("mock khong ho tro TransferPlayer"));
+            throw new RpcException(Status.FailedPrecondition("the mock does not support TransferPlayer"));
 
         public void ReportRoom(CallContext context, RoomReport request)
         {
@@ -75,7 +75,7 @@ namespace MockCluster
             (new Identity(Roles.Pod, new[] { Roles.Pod }), new FRpcVoid());
     }
 
-    /// <summary>Lobby giả: không Nakama, ghép trận tức thì; số người trong phòng lấy từ báo cáo của pod thật.</summary>
+    /// <summary>Mock lobby: no Nakama, instant matchmaking; the player count of a room comes from the reports of the real pods.</summary>
     internal sealed class MockLobby : ILobby
     {
         private readonly MockDirectory directory;
@@ -147,7 +147,7 @@ namespace MockCluster
                 var open = directory.Rooms().Where(r => r.Players < r.Capacity).ToList();
                 if (open.Count == 0)
                 {
-                    throw new RpcException(Status.FailedPrecondition("khong con phong trong"));
+                    throw new RpcException(Status.FailedPrecondition("no free room left"));
                 }
 
                 room = open[(autoCursor++ & int.MaxValue) % open.Count].RoomKey;

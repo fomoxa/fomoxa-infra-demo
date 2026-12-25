@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using Fomoxa.Rpc;
@@ -12,11 +13,11 @@ namespace MyGame.Backend.Accounts
 
         public string DisplayName { get; init; } = "";
 
-        /// <summary>Có giá trị khi vừa đăng ký hoặc vừa khôi phục: mã khôi phục mới (hiện đúng một lần).</summary>
+        /// <summary>Set right after a registration or a recovery: the new recovery code (shown exactly once).</summary>
         public string RecoveryCode { get; init; } = "";
     }
 
-    /// <summary>Xử lý đăng nhập có tài khoản: login / register / recover. Dùng chung cho backend thật và cụm giả.</summary>
+    /// <summary>Handles logins with an account: login / register / recover. Shared by the real backend and the mock cluster.</summary>
     public sealed class AccountAuth
     {
         private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
@@ -34,8 +35,8 @@ namespace MyGame.Backend.Accounts
         }
 
         /// <summary>
-        /// Mã khôi phục vừa cấp. Thư viện RPC không trả nội dung phản hồi của lệnh đăng nhập cho client nên mã được giữ tạm
-        /// trong bộ nhớ và client lấy bằng Lobby.TakeRecoveryCode (một lần, 10 phút).
+        /// Recovery codes that were just issued. The RPC library does not return the login response body to the client, so the code is
+        /// kept in memory and the client fetches it with Lobby.TakeRecoveryCode (once, within 10 minutes).
         /// </summary>
         public string TakeRecoveryCode(string principal)
         {
@@ -53,17 +54,9 @@ namespace MyGame.Backend.Accounts
         public AuthOutcome Authenticate(PlayerLogin request)
         {
             Task<AuthOutcome> work = Task.Run(() => AuthenticateAsync(request));
-            try
+            if (Task.WaitAny(new Task[] { work }, TimeSpan.FromSeconds(20)) < 0)
             {
-                if (!work.Wait(TimeSpan.FromSeconds(20)))
-                {
-                    throw new RpcException(new Status(StatusCode.Unavailable, "kho tài khoản không trả lời"));
-                }
-            }
-            catch (AggregateException wrapped) when (wrapped.InnerException is AccountException problem)
-            {
-                Metrics?.Count("logins_total", $"mode=\"{ModeName(request)}\",result=\"fail\"");
-                throw LobbyCore.Translate(problem);
+                throw new RpcException(new Status(StatusCode.Unavailable, "the account store is not responding"));
             }
 
             try
@@ -82,6 +75,11 @@ namespace MyGame.Backend.Accounts
             {
                 Metrics?.Count("logins_total", $"mode=\"{ModeName(request)}\",result=\"fail\"");
                 throw LobbyCore.Translate(problem);
+            }
+            catch (Exception problem) when (problem is HttpRequestException or InvalidOperationException or TaskCanceledException)
+            {
+                Console.Error.WriteLine($"[Account] store error: {problem.Message}");
+                throw new RpcException(new Status(StatusCode.Unavailable, "the account store is not responding"));
             }
         }
 

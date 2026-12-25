@@ -3,14 +3,14 @@
     [int]$TimeoutSeconds = 40
 )
 
-# Kiem chung buoc 1 cua P5: game server la MyGame.Server (console), khong phai
-# MyGame.exe -pod. Client Unity van join qua backend + gateway nhu P4.
+# Checks the cluster when the game server is MyGame.Server (console) and not
+# MyGame.exe -pod. The Unity clients still join through the backend and the gateway.
 #
-#   1. pod console da register va giu room
-#   2. 2 client vao cung room, thay nhau
-#   3. client bot di chuyen -> client kia thay vi tri doi (input -> server -> client)
+#   1. the console pod is registered and holds the room
+#   2. 2 clients join the same room and see each other
+#   3. the client bot moves -> the other client sees the position change (input -> server -> client)
 #
-# Yeu cau: scripts\start-cluster.ps1 dang chay voi -Server console.
+# Requires scripts\start-cluster.ps1, running with -Server console.
 
 $ErrorActionPreference = "Stop"
 

@@ -6,12 +6,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Key Nakama: mac dinh doc tu secret cua cum K8s (neu co), khong thi dung key mac dinh cua docker compose.
+# Nakama keys: read from the secret of the Kubernetes cluster when there is one, otherwise the defaults of docker compose.
 function Get-NakamaKey {
     param([string]$Name, [string]$Fallback)
     if ($env:NAKAMA_USE_DEFAULT_KEYS -eq "1") { return $Fallback }
     try {
-        $encoded = kubectl get secret fomoxa-nakama -n fomoxa -o "jsonpath={.data.$Name}" 2>$null
+        $encoded = kubectl --request-timeout=5s get secret fomoxa-nakama -n fomoxa -o "jsonpath={.data.$Name}" 2>$null
         if ($encoded) { return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded)) }
     }
     catch { }
@@ -20,7 +20,7 @@ function Get-NakamaKey {
 if (-not $HttpKey) { $HttpKey = Get-NakamaKey "http-key" "defaulthttpkey" }
 if (-not $ServerKey) { $ServerKey = Get-NakamaKey "server-key" "defaultkey" }
 
-Write-Host "=== P5.5 check: matchmaking auto-assigns rooms from a pool (>= 4 clients) ===" -ForegroundColor Cyan
+Write-Host "=== Matchmaking pool check: auto assigns rooms from a pool (>= 4 clients) ===" -ForegroundColor Cyan
 
 function Auth-Device {
     param([string]$Id)
@@ -77,14 +77,14 @@ function Rpc-Key {
 Write-Host "`n1/4 Resetting auto pool..." -ForegroundColor Yellow
 $null = Rpc-Key "reset_match" (@{ room = "auto" } | ConvertTo-Json -Compress)
 
-# 2. Dang nhap 4 client
+# 2. Log in 4 clients
 Write-Host "`n2/4 Logging in 4 clients (ana, bo, chi, dung)..." -ForegroundColor Yellow
 $ana  = Auth-Device "fomoxa-p55-ana"
 $bo   = Auth-Device "fomoxa-p55-bo"
 $chi  = Auth-Device "fomoxa-p55-chi"
 $dung = Auth-Device "fomoxa-p55-dung"
 
-# 3. Cap 1 (ana + bo) yeu cau find_match voi room "auto"
+# 3. Pair 1 (ana + bo) calls find_match with room "auto"
 Write-Host "`n3/4 Pair 1 (ana + bo) joins the auto pool..." -ForegroundColor Yellow
 $autoBody = @{ room = "auto" } | ConvertTo-Json -Compress
 
@@ -132,5 +132,5 @@ $v2 = Rpc-Key "verify_ticket" (@{ ticket = $ticket2; room = $room2; user_id = $c
 if (-not $v1.ok -or -not $v2.ok) { throw "verify_ticket failed" }
 
 Write-Host "Both tickets verified successfully!" -ForegroundColor Green
-Write-Host "`n=== P5.5 DoD COMPLETED SUCCESSFULLY! ===" -ForegroundColor Green
+Write-Host "`n=== MATCHMAKING POOL CHECK PASSED ===" -ForegroundColor Green
 

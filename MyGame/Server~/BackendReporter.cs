@@ -12,8 +12,8 @@ using MyGame.Backend.Models;
 namespace MyGame.Server
 {
     /// <summary>
-    /// Báo số người chơi thật của từng room về backend (PodGate.ReportRoom, cổng pod 9602) để lobby hiển thị chính xác.
-    /// Best-effort: backend chưa lên hay mất kết nối chỉ ghi log, pod vẫn chạy bình thường.
+    /// Reports the real number of players in each room to the backend (PodGate.ReportRoom, pod port 9602), so the lobby shows it correctly.
+    /// Best effort: when the backend is not up yet or the connection drops, it only logs and the pod keeps running.
     /// </summary>
     internal sealed class BackendReporter : IDisposable
     {
@@ -74,7 +74,7 @@ namespace MyGame.Server
                             new RoomReport { RoomKey = room, Players = count, Capacity = capacity },
                             CallOptions.Within(TimeSpan.FromSeconds(3)));
 
-                        // Bảng điểm: pod claim-one giữ đúng một room nên mọi người chơi trên pod thuộc room đó.
+                        // Scoreboard: a claim-one pod holds exactly one room, so every player on the pod belongs to that room.
                         var report = new ScoreReport { Room = room };
                         foreach (var entry in scores())
                         {

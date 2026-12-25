@@ -27,7 +27,7 @@ namespace MyGame.Backend
         }
     }
 
-    /// <summary>Số người thật trong từng room do các pod báo lên; báo cáo cũ hơn <see cref="MaxAge"/> bị bỏ qua.</summary>
+    /// <summary>Players in each room as reported by the pods; reports older than <see cref="MaxAge"/> are ignored.</summary>
     public sealed class RoomStats
     {
         public static readonly System.TimeSpan MaxAge = System.TimeSpan.FromSeconds(10);

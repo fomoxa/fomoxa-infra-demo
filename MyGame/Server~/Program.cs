@@ -16,8 +16,8 @@ using MyGame.Network;
 namespace MyGame.Server
 {
     /// <summary>
-    /// Game server dạng console: thay cho MyGame.exe -pod, chạy được trong container
-    /// mà không cần Unity. Bước 1 của P5 chỉ làm phần này chạy local; Agones thêm sau.
+    /// The game server as a console program: takes the place of MyGame.exe -pod and runs in a container
+    /// without Unity, both on a local machine and under Agones.
     /// </summary>
     public static class Program
     {
@@ -139,11 +139,11 @@ namespace MyGame.Server
             bool draining = false;
 
             using var metrics = new MyGame.Backend.Metrics("fomoxa_pod");
-            metrics.Gauge("players", "Số người chơi đang kết nối vào pod", () => server.PeerCount);
-            metrics.Gauge("rooms", "Số phòng pod đang giữ", () => pod.Rooms.Count);
-            metrics.Gauge("draining", "1 nếu pod đang drain", () => draining ? 1 : 0);
-            metrics.Gauge("registered", "1 nếu pod đã đăng ký với directory", () => pod.IsRegistered ? 1 : 0);
-            metrics.Gauge("best_steps", "Số bậc cao nhất của người chơi đang trên pod", () =>
+            metrics.Gauge("players", "Players connected to the pod", () => server.PeerCount);
+            metrics.Gauge("rooms", "Rooms held by the pod", () => pod.Rooms.Count);
+            metrics.Gauge("draining", "1 while the pod is draining", () => draining ? 1 : 0);
+            metrics.Gauge("registered", "1 when the pod is registered with the directory", () => pod.IsRegistered ? 1 : 0);
+            metrics.Gauge("best_steps", "Highest step reached by a player on the pod", () =>
             {
                 lock (scoreGate)
                 {
@@ -156,13 +156,14 @@ namespace MyGame.Server
                     return best;
                 }
             });
-            metrics.Gauge("uptime_seconds", "Thời gian pod đã chạy", () => clock.Elapsed.TotalSeconds);
+            metrics.Gauge("uptime_seconds", "Pod uptime in seconds", () => clock.Elapsed.TotalSeconds);
             metrics.Serve(config.MetricsListen);
 
-            // SIGTERM/SIGINT lần 1: xin directory drain (ngừng nhận room mới) rồi chờ hết người chơi.
-            // Lần 2, hoặc khi chưa đăng ký directory, hoặc directory báo lỗi: thoát ngay.
-            // Hết hạn drain_seconds thì OnDrainDeadline xử lý.
+            // First SIGTERM/SIGINT: ask the directory to drain (no new rooms), then wait for the players to leave.
+            // Second one, or not registered with the directory, or the directory reports an error: exit at once.
+            // When drain_seconds runs out, OnDrainDeadline handles it.
             bool drainRequested = false;
+            int leaving = 0;
             using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
             using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
 
@@ -206,8 +207,51 @@ namespace MyGame.Server
             pod.OnDrainDeadline += () =>
             {
                 Console.WriteLine("[Pod] drain deadline reached");
-                _ = agones.ShutdownAsync();
+                _ = LeaveAsync();
+            };
+
+            // Without this the directory keeps giving out tickets for the rooms of a stopped pod until grace_seconds runs out.
+            async Task ReleaseRoomsAsync()
+            {
+                foreach (string room in new List<string>(pod.Rooms))
+                {
+                    try
+                    {
+                        await pod.ReleaseRoom(room).WaitAsync(TimeSpan.FromSeconds(2));
+                        Console.WriteLine($"[Pod] released {room}");
+                    }
+                    catch (Exception error)
+                    {
+                        Console.Error.WriteLine($"[Pod] release {room}: {error.Message}");
+                    }
+                }
+            }
+
+            async Task LeaveAsync()
+            {
+                if (Interlocked.Exchange(ref leaving, 1) == 1)
+                {
+                    return;
+                }
+
+                await ReleaseRoomsAsync();
+                await agones.ShutdownAsync();
                 Shutdown();
+            }
+
+            agones.OnEmptyTimeout = async () =>
+            {
+                draining = true;
+                try
+                {
+                    await pod.RequestDrain().WaitAsync(TimeSpan.FromSeconds(2));
+                }
+                catch (Exception error)
+                {
+                    Console.Error.WriteLine($"[Pod] RequestDrain error: {error.Message}");
+                }
+
+                await LeaveAsync();
             };
 
             pod.OnError += error => Console.Error.WriteLine("[Pod] " + error);
@@ -236,7 +280,7 @@ namespace MyGame.Server
                         }
                     }
 
-                    // Tạm thời các room trong pool đều bận, thử lại sau 2 giây
+                    // Every room of the pool is busy for now, try again in 2 seconds
                     try
                     {
                         await Task.Delay(2000);
@@ -311,10 +355,10 @@ namespace MyGame.Server
                     }
                 }
 
-                if (drainRequested && server.PeerCount == 0)
+                if (drainRequested && server.PeerCount == 0 && Volatile.Read(ref leaving) == 0)
                 {
                     Console.WriteLine("[Pod] drain: no players left, exiting");
-                    Shutdown();
+                    _ = LeaveAsync();
                 }
             };
 

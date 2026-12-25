@@ -12,9 +12,9 @@ namespace MyGame.Server
     }
 
     /// <summary>
-    /// Cấu hình của một pod. Thứ tự ưu tiên: tham số dòng lệnh (`--port=7778`),
-    /// rồi biến môi trường, rồi mặc định - để cùng một image chạy được ở local
-    /// (nhiều pod, mỗi pod một tham số) và trong K8s (Agones đặt POD_IP/PORT).
+    /// Configuration of one pod. Order of precedence: command-line arguments (`--port=7778`),
+    /// then environment variables, then defaults, so the same image runs locally
+    /// (several pods, each with its own arguments) and in Kubernetes (Agones sets POD_IP/PORT).
     /// </summary>
     internal sealed class PodConfig
     {
@@ -48,12 +48,12 @@ namespace MyGame.Server
 
         public string KeyFile { get; private set; } = "";
 
-        /// <summary>host:port cổng pod của backend (9602). Rỗng = không báo số người về backend.</summary>
+        /// <summary>host:port of the backend's pod port (9602). Empty = do not report player counts to the backend.</summary>
         public string BackendAddress { get; private set; } = "";
 
         public string BackendKeyFile { get; private set; } = "";
 
-        /// <summary>host:port HTTP /metrics cho Prometheus. Rỗng = tắt.</summary>
+        /// <summary>host:port of HTTP /metrics for Prometheus. Empty = off.</summary>
         public string MetricsListen { get; private set; } = "";
 
         public static PodConfig Read(string[] argv)
@@ -65,7 +65,7 @@ namespace MyGame.Server
             int colon = directory.LastIndexOf(':');
             if (colon <= 0 || colon == directory.Length - 1)
             {
-                throw new PodConfigException($"--directory phai la host:port, nhan duoc '{directory}'");
+                throw new PodConfigException($"--directory must be host:port, got '{directory}'");
             }
 
             config.DirectoryHost = directory.Substring(0, colon);
@@ -95,7 +95,7 @@ namespace MyGame.Server
 
             if (rooms.Count == 0)
             {
-                throw new PodConfigException("--room khong co room nao");
+                throw new PodConfigException("--room names no room");
             }
 
             config.Rooms = rooms;
@@ -103,7 +103,7 @@ namespace MyGame.Server
             config.KeyFile = config.Value("key", "POD_KEY_FILE", "");
             if (config.KeyFile.Length == 0)
             {
-                throw new PodConfigException("POD_KEY_FILE chua duoc dat (file key pod do gen-keys.ps1 sinh)");
+                throw new PodConfigException("POD_KEY_FILE is not set (the pod key file is created by scripts/gen-keys)");
             }
 
             config.BackendAddress = config.Value("backend", "FOMOXA_BACKEND", "");
@@ -111,7 +111,7 @@ namespace MyGame.Server
             config.MetricsListen = config.Value("metrics", "FOMOXA_METRICS", "");
             if (config.BackendAddress.Length > 0 && config.BackendKeyFile.Length == 0)
             {
-                throw new PodConfigException("--backend can kem --backend-key (hoac POD_BACKEND_KEY_FILE)");
+                throw new PodConfigException("--backend needs --backend-key (or POD_BACKEND_KEY_FILE)");
             }
 
             return config;
@@ -180,7 +180,7 @@ namespace MyGame.Server
                 case "off":
                     return false;
                 default:
-                    throw new PodConfigException($"{name} phai la true/false, nhan duoc '{value}'");
+                    throw new PodConfigException($"{name} must be true/false, got '{value}'");
             }
         }
 
@@ -188,14 +188,14 @@ namespace MyGame.Server
         {
             if (!int.TryParse(value, out int number) || number < min || number > max)
             {
-                throw new PodConfigException($"{name} phai la so trong [{min}, {max}], nhan duoc '{value}'");
+                throw new PodConfigException($"{name} must be a number in [{min}, {max}], got '{value}'");
             }
 
             return number;
         }
 
         /// <summary>
-        /// Agones đặt POD_IP; ngoài cluster thì mặc định 127.0.0.1.
+        /// Agones sets POD_IP; outside a cluster the default is 127.0.0.1.
         /// </summary>
         private static string DefaultAddress()
         {

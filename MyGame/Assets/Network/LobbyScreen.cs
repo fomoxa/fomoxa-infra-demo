@@ -6,10 +6,10 @@ using UnityEngine.UIElements;
 namespace MyGame.Network
 {
     /// <summary>
-    /// Giao diện sảnh dựng từ asset UI Toolkit (Assets/UI/Lobby.uxml + Lobby.uss): đăng nhập / đăng ký / quên mật khẩu,
-    /// danh sách phòng, bạn bè và lời mời, đổi mật khẩu, người đang online.
-    /// Chỉ điều khiển hiển thị; mọi thao tác gọi qua <see cref="RoomJoiner"/>. Vào phòng xong, RoomJoiner mới tải scene
-    /// trận đấu (xem <see cref="MatchSession"/>).
+    /// The lobby UI, built from UI Toolkit assets (Assets/UI/Lobby.uxml and Lobby.uss): log in, register, forgot password,
+    /// the room list, friends and invites, password change, online players.
+    /// It only controls the display; every action goes through <see cref="RoomJoiner"/>. After a room is joined, RoomJoiner loads
+    /// the match scene (see <see cref="MatchSession"/>).
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class LobbyScreen : MonoBehaviour
@@ -171,7 +171,7 @@ namespace MyGame.Network
 
         private void Update()
         {
-            // RoomJoiner sống xuyên scene: sau khi quay về sảnh, tham chiếu trong scene trỏ tới bản trùng đã bị hủy.
+            // RoomJoiner survives scene changes: after returning to the lobby, the scene reference points at the duplicate that was destroyed.
             if (RoomJoiner.Instance != null)
             {
                 joiner = RoomJoiner.Instance;
@@ -207,10 +207,10 @@ namespace MyGame.Network
 
             if (loggedIn)
             {
-                welcome.text = $"Xin chào, {joiner.LoggedInAs}";
+                welcome.text = $"Hello, {joiner.LoggedInAs}";
                 profileLabel.text = joiner.Profile == null
                     ? ""
-                    : $"Kỷ lục: {joiner.Profile.BestSteps} bậc  ·  Số trận: {joiner.Profile.Matches}";
+                    : $"Record: step {joiner.Profile.BestSteps}  ·  Matches: {joiner.Profile.Matches}";
                 SelectTab(tabRooms, lobbyTab == LobbyTab.Rooms);
                 SelectTab(tabFriends, lobbyTab == LobbyTab.Friends);
                 SelectTab(tabAccount, lobbyTab == LobbyTab.Account);
@@ -247,21 +247,21 @@ namespace MyGame.Network
             SelectTab(tabRegister, authMode == AuthMode.Register);
             SelectTab(tabRecover, authMode == AuthMode.Recover);
             Show(recoveryField, authMode == AuthMode.Recover);
-            passwordField.label = authMode == AuthMode.Recover ? "Mật khẩu mới" : "Mật khẩu";
+            passwordField.label = authMode == AuthMode.Recover ? "New password" : "Password";
 
             switch (authMode)
             {
                 case AuthMode.Register:
-                    authButton.text = "Tạo tài khoản";
-                    authHint.text = "Tên 3-24 ký tự (chữ, số, _ hoặc -). Mật khẩu tối thiểu 8 ký tự. Bạn sẽ nhận một mã khôi phục - hãy lưu lại.";
+                    authButton.text = "Create account";
+                    authHint.text = "The name has 3 to 24 characters (letters, digits, _ or -). The password has at least 8 characters. You will get a recovery code: save it.";
                     break;
                 case AuthMode.Recover:
-                    authButton.text = "Đặt lại mật khẩu";
-                    authHint.text = "Nhập tên, mã khôi phục đã nhận lúc đăng ký và mật khẩu mới.";
+                    authButton.text = "Reset password";
+                    authHint.text = "Enter your name, the recovery code you got when registering, and a new password.";
                     break;
                 default:
-                    authButton.text = "Đăng nhập";
-                    authHint.text = "Chưa có tài khoản? Chọn thẻ Đăng ký.";
+                    authButton.text = "Log in";
+                    authHint.text = "No account yet? Open the Register tab.";
                     break;
             }
         }
@@ -283,7 +283,7 @@ namespace MyGame.Network
             var row = new Button(() => Join(key));
             row.AddToClassList("room-row");
 
-            var name = new Label(key == "auto" ? "Tự động ghép trận" : key);
+            var name = new Label(key == "auto" ? "Auto matchmaking" : key);
             name.AddToClassList("room-name");
             row.Add(name);
 
@@ -292,7 +292,7 @@ namespace MyGame.Network
             row.Add(count);
 
             string chipClass = room.State == "full" ? "chip-full" : room.State == "waiting" ? "chip-waiting" : "chip-open";
-            string chipText = room.State == "full" ? "Đầy" : room.State == "waiting" ? "Có người chờ" : "Trống";
+            string chipText = room.State == "full" ? "Full" : room.State == "waiting" ? "Waiting" : "Open";
             var chip = new Label(chipText);
             chip.AddToClassList("room-chip");
             chip.AddToClassList(chipClass);
@@ -303,7 +303,7 @@ namespace MyGame.Network
         private void RebuildOnline()
         {
             onlineList.Clear();
-            onlineTitle.text = $"Đang online ({joiner.Online.Count})";
+            onlineTitle.text = $"Online ({joiner.Online.Count})";
             foreach (OnlinePlayer player in joiner.Online)
             {
                 var row = new VisualElement();
@@ -317,7 +317,7 @@ namespace MyGame.Network
                 name.AddToClassList("online-name");
                 row.Add(name);
 
-                var place = new Label(string.IsNullOrEmpty(player.Room) ? "ở sảnh" : $"trong {player.Room}");
+                var place = new Label(string.IsNullOrEmpty(player.Room) ? "in the lobby" : $"in {player.Room}");
                 place.AddToClassList("online-place");
                 row.Add(place);
 
@@ -338,7 +338,7 @@ namespace MyGame.Network
             Show(invitesTitle, invites > 0);
             Show(incomingTitle, incoming > 0);
             Show(emptyFriends, friends == 0);
-            tabFriends.text = invites + incoming > 0 ? $"Bạn bè ({invites + incoming})" : "Bạn bè";
+            tabFriends.text = invites + incoming > 0 ? $"Friends ({invites + incoming})" : "Friends";
             if (social == null)
             {
                 return;
@@ -348,22 +348,22 @@ namespace MyGame.Network
             {
                 string from = invite.From;
                 string room = invite.Room;
-                VisualElement banner = Banner($"{from} mời bạn vào {room}", false);
+                VisualElement banner = Banner($"{from} invites you to {room}", false);
                 banner.Add(SmallButton("Tham gia", () =>
                 {
                     _ = joiner.FriendAction("dismiss-invite", from);
                     _ = joiner.JoinRoom(room);
                 }));
-                banner.Add(SmallButton("Bỏ qua", () => _ = joiner.FriendAction("dismiss-invite", from)));
+                banner.Add(SmallButton("Dismiss", () => _ = joiner.FriendAction("dismiss-invite", from)));
                 inviteList.Add(banner);
             }
 
             foreach (string who in social.Incoming)
             {
                 string other = who;
-                VisualElement banner = Banner($"{other} muốn kết bạn", true);
-                banner.Add(SmallButton("Chấp nhận", () => _ = joiner.FriendAction("accept", other)));
-                banner.Add(SmallButton("Từ chối", () => _ = joiner.FriendAction("decline", other)));
+                VisualElement banner = Banner($"{other} wants to be friends", true);
+                banner.Add(SmallButton("Accept", () => _ = joiner.FriendAction("accept", other)));
+                banner.Add(SmallButton("Decline", () => _ = joiner.FriendAction("decline", other)));
                 incomingList.Add(banner);
             }
 
@@ -379,11 +379,11 @@ namespace MyGame.Network
                 dot.style.opacity = friend.Online ? 1f : 0.25f;
                 row.Add(dot);
 
-                var name = new Label($"{friend.Name}  ·  {friend.BestSteps} bậc");
+                var name = new Label($"{friend.Name}  ·  step {friend.BestSteps}");
                 name.AddToClassList("friend-name");
                 row.Add(name);
 
-                string place = !friend.Online ? "offline" : string.IsNullOrEmpty(friend.Room) ? "ở sảnh" : $"trong {friend.Room}";
+                string place = !friend.Online ? "offline" : string.IsNullOrEmpty(friend.Room) ? "in the lobby" : $"in {friend.Room}";
                 var placeLabel = new Label(place);
                 placeLabel.AddToClassList("friend-place");
                 if (friend.Online)
@@ -398,7 +398,7 @@ namespace MyGame.Network
                     row.Add(SmallButton("Tham gia", () => _ = joiner.JoinRoom(room)));
                 }
 
-                row.Add(SmallButton("Xoá", () => _ = joiner.FriendAction("remove", other)));
+                row.Add(SmallButton("Remove", () => _ = joiner.FriendAction("remove", other)));
                 friendList.Add(row);
             }
         }

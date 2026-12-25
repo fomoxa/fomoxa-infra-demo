@@ -7,8 +7,8 @@ using MyGame.Backend.Models;
 namespace MyGame.Backend
 {
     /// <summary>
-    /// Ai đang online: client gọi Lobby.Presence định kỳ (cả khi đang trong phòng, vì kết nối backend vẫn mở).
-    /// Quá <see cref="Timeout"/> không thấy tín hiệu thì coi là offline.
+    /// Who is online: the client calls Lobby.Presence periodically (in a room too, because the backend connection stays open).
+    /// A player with no signal for longer than <see cref="Timeout"/> counts as offline.
     /// </summary>
     public sealed class OnlinePlayers
     {
@@ -20,7 +20,7 @@ namespace MyGame.Backend
         public void Touch(string principal, string name, string room) =>
             players[principal] = (name, room ?? "", DateTime.UtcNow);
 
-        /// <summary>Tìm người đang online theo tên (không phân biệt hoa thường).</summary>
+        /// <summary>Finds an online player by name (case-insensitive).</summary>
         public bool TryFind(string name, out string room)
         {
             foreach (var pair in players)

@@ -20,28 +20,30 @@ $serverExe = Join-Path $repoRoot "MyGame/Server~/bin/Debug/net8.0/MyGame.Server.
 
 foreach ($exe in @($directoryExe, $gatewayExe)) {
     if (-not (Test-Path $exe)) {
-        throw "missing $exe"
+        throw "missing $exe. Build it once from the repository root (needs Rust): git clone --depth 1 -b 0.2.1 https://github.com/fomoxa/gateway.git gateway; cargo build --release --manifest-path gateway/Cargo.toml -p fomoxa-directory -p fomoxa-gateway"
     }
+}
+
+if (-not (Test-Path (Join-Path $repoRoot "deploy/secrets/directory/root"))) {
+    & (Join-Path $PSScriptRoot "gen-keys.ps1")
 }
 
 if ($Server -eq "unity" -and -not (Test-Path $playerExe)) {
     throw "missing $playerExe"
 }
 
-if ($Server -eq "console" -and -not (Test-Path $serverExe)) {
-    Write-Host "console server not built, building..."
-    & dotnet build (Join-Path $repoRoot "MyGame/Server~/MyGame.Server.csproj") | Select-Object -Last 3
-    if (-not (Test-Path $serverExe)) {
-        throw "build console server failed: $serverExe"
+function Build-Project([string]$Project) {
+    $output = & dotnet build (Join-Path $repoRoot $Project) --nologo -v quiet
+    if ($LASTEXITCODE -ne 0) {
+        $output | Write-Host
+        throw "build failed: $Project"
     }
 }
 
-if (-not (Test-Path $backendExe)) {
-    Write-Host "backend not built, building..."
-    & dotnet build (Join-Path $repoRoot "MyGame.Backend/MyGame.Backend.sln") | Select-Object -Last 3
-    if (-not (Test-Path $backendExe)) {
-        throw "build backend failed: $backendExe"
-    }
+Write-Host "building the backend and the game server"
+Build-Project "MyGame.Backend/MyGame.Backend/MyGame.Backend.csproj"
+if ($Server -eq "console") {
+    Build-Project "MyGame/Server~/MyGame.Server.csproj"
 }
 
 Write-Host "1/4 directory 9500 (admin 9501)"
@@ -69,8 +71,10 @@ $env:DOTNET_ROLL_FORWARD = "Major"
 $env:Fomoxa__Directory__Address = "127.0.0.1:9500"
 $env:Fomoxa__Directory__Key__File = Join-Path $repoRoot "deploy/secrets/directory/backend"
 $env:Fomoxa__Pods__Key__File = Join-Path $repoRoot "deploy/secrets/backend-pod"
+# On "localhost" Windows lets a program without administrator rights serve HTTP.
+$env:Fomoxa__Metrics__Listen = "localhost:9610"
 
-# Nakama là tuỳ chọn: có thì backend bắt buộc ghép trận trước khi cấp ticket.
+# Nakama is optional: when it runs, two players must be matched before they get a ticket.
 $nakama = "http://127.0.0.1:7350"
 try {
     $null = Invoke-WebRequest "$nakama/healthcheck" -UseBasicParsing -TimeoutSec 2
@@ -78,7 +82,7 @@ try {
     Write-Host "    nakama: $nakama"
 }
 catch {
-    Write-Warning "Nakama is not running, backend will skip matchmaking (enable: docker compose -f deploy/compose.yaml up -d)"
+    Write-Warning "Nakama is not running: players join as guests and a room does not wait for a second player (enable: docker compose -f deploy/compose.yaml up -d)"
 }
 Start-Process -FilePath $backendExe `
     -WorkingDirectory (Split-Path -Parent $backendExe) `
@@ -89,6 +93,7 @@ Start-Process -FilePath $backendExe `
 Start-Sleep -Milliseconds 1500
 
 $env:POD_KEY_FILE = Join-Path $repoRoot "deploy/secrets/directory/pod"
+$backendPodKey = Join-Path $repoRoot "deploy/secrets/backend-pod"
 
 $roomPrefix = if ($Room.Contains(":")) { $Room.Split(":")[0] } else { $Room }
 
@@ -106,7 +111,7 @@ for ($i = 0; $i -lt $Pods; $i++) {
     }
     else {
         Start-Process -FilePath $serverExe `
-            -ArgumentList "--name=$name", "--port=$port", "--room=$podRoom", "--directory=127.0.0.1:9500", "--trace" `
+            -ArgumentList "--name=$name", "--port=$port", "--room=$podRoom", "--directory=127.0.0.1:9500", "--backend=127.0.0.1:9602", "--backend-key=$backendPodKey", "--trace" `
             -WorkingDirectory (Split-Path -Parent $serverExe) `
             -RedirectStandardOutput (Join-Path $logs "$name.log") `
             -RedirectStandardError (Join-Path $logs "$name.err.log") `

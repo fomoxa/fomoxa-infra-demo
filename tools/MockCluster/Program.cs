@@ -25,12 +25,12 @@ using MyGame.Backend.Models;
 namespace MockCluster
 {
     /// <summary>
-    /// Cụm giả cho client Unity: backend giả :9600 (Login / ListRooms / JoinRoom), directory giả :9500,
-    /// và khởi chạy sẵn các pod thật (MyGame.Server) nối vào directory giả.
+    /// Mock cluster for the Unity client: a mock backend on :9600 (Login / ListRooms / JoinRoom), a mock directory on :9500,
+    /// and the real pods (MyGame.Server), started here and connected to the mock directory.
     ///
     ///   dotnet run --project tools/MockCluster -- --server=MyGame/Server~/bin/Release/net8.0/MyGame.Server.dll
     ///
-    /// Tuỳ chọn: --pods=4 --players=0.0.0.0:9600 --directory=0.0.0.0:9500 --base-port=7778
+    /// Options: --pods=4 --players=0.0.0.0:9600 --directory=0.0.0.0:9500 --base-port=7778
     ///           --strict-version --match-delay=0 --no-spawn --selftest
     /// </summary>
     public static class Program
@@ -40,10 +40,18 @@ namespace MockCluster
             Console.OutputEncoding = Encoding.UTF8;
             var args = Args.Parse(argv);
 
-            // --probe=host:port: đóng vai client gọi Login + ListRooms vào một backend (thật hoặc giả) rồi thoát.
+            // --probe=host:port: act as a client, call Login and ListRooms on a backend (real or mock), then exit.
             if (args.Has("probe"))
             {
-                return await Probe(args.Get("probe", ""));
+                try
+                {
+                    return await Probe(args.Get("probe", ""));
+                }
+                catch (Exception error)
+                {
+                    Console.Error.WriteLine($"[probe] failed: {error.Message}");
+                    return 1;
+                }
             }
 
             string playersAddress = args.Get("players", "0.0.0.0:9600");
@@ -72,7 +80,7 @@ namespace MockCluster
                 .Authenticate(new MockPlayers(accountAuth)).Build();
             using RpcServer playersServer = RpcServer.Bind(playersAddress, NetSchema.Build(), playersRegistry).Serve();
 
-            // Cổng pod giả: các pod thật báo bảng điểm lên đây.
+            // Mock pod port: the real pods report their scoreboards here.
             string podsAddress = args.Get("pods-listen", "0.0.0.0:9602");
             var podsRegistry = new PodGateServer(new MockPodGate(core)).Registry().Authenticate(new MockPodKeys()).Build();
             using RpcServer podsServer = RpcServer.Bind(podsAddress, NetSchema.Build(), podsRegistry).Serve();
@@ -81,7 +89,7 @@ namespace MockCluster
             Console.WriteLine($"[Mock] mock backend   : {playersServer.LocalEndPoint}  (Unity client: 127.0.0.1:{playersServer.LocalEndPoint.Port})");
             Console.WriteLine($"[Mock] mock pod port  : {podsServer.LocalEndPoint}");
 
-            // TLS: giống proxy TLS đặt trước backend thật. Tắt bằng --no-tls.
+            // TLS: like the TLS proxy in front of the real backend. Turn it off with --no-tls.
             TlsTerminator tls = null;
             if (!args.Has("no-tls"))
             {
@@ -137,7 +145,7 @@ namespace MockCluster
 
                 if (args.Has("selftest"))
                 {
-                    // --selftest-target=<cổng backend>,<cổng pod> kiểm một backend THẬT (đang chạy ngoài) thay cho backend giả.
+                    // --selftest-target=<backend port>,<pod port> checks a REAL backend (running separately) in place of the mock one.
                     int targetPort = playersServer.LocalEndPoint.Port;
                     int targetPodPort = podsServer.LocalEndPoint.Port;
                     bool real = args.Has("selftest-target");
@@ -201,7 +209,7 @@ namespace MockCluster
                 info.ArgumentList.Add($"--backend-key={backendKey}");
             }
 
-            Process process = Process.Start(info) ?? throw new InvalidOperationException("khong chay duoc dotnet");
+            Process process = Process.Start(info) ?? throw new InvalidOperationException("cannot start dotnet");
             string tag = $"[pod-{index + 1}] ";
             process.OutputDataReceived += (_, e) => { if (e.Data != null) Console.WriteLine(tag + e.Data); };
             process.ErrorDataReceived += (_, e) => { if (e.Data != null) Console.Error.WriteLine(tag + e.Data); };
@@ -233,7 +241,7 @@ namespace MockCluster
 
         private static async Task<int> Probe(string address)
         {
-            var options = new ConnectOptions { Credential = Credential.Of(PlayersMethods.Login, new PlayerLogin { Player = "probe" }) };
+            var options = new ConnectOptions { Credential = Credential.Of(PlayersMethods.Login, new PlayerLogin { Player = "probe", DeviceId = "mock-cluster-probe" }) };
             using RpcConnection connection = await RpcConnection.Connect(address, NetSchema.Build(), LobbyClient.Declare(PlayersClient.Registry()).Build(), options);
             RoomList list = await new LobbyClient(connection).ListRoomsAsync(new ListRoomsRequest(), CallOptions.Within(TimeSpan.FromSeconds(5)));
             Console.WriteLine("[probe] " + string.Join(", ", list.Rooms.Select(r => $"{r.RoomKey}[{r.Players}/{r.Capacity}] {r.State}")));
@@ -242,11 +250,11 @@ namespace MockCluster
             return 0;
         }
 
-        /// <summary>Đóng vai client: tài khoản, phòng, online, bạn bè, lời mời, bảng điểm. Không kiểm UDP.</summary>
+        /// <summary>Acts as a client: accounts, rooms, online list, friends, invites, scoreboard. Does not check UDP.</summary>
         private static async Task<bool> SelfTest(int port, int podPort, bool real)
         {
             bool ok = true;
-            // Tên riêng cho mỗi lần chạy: backend thật (Nakama) giữ tài khoản lâu dài nên chạy lại không được trùng tên.
+            // A new name on every run: the real backend (Nakama) keeps accounts, so a second run must not reuse a name.
             string suffix = Guid.NewGuid().ToString("N").Substring(0, 6);
             string me = "st" + suffix;
             string friend = "fr" + suffix;
@@ -285,10 +293,10 @@ namespace MockCluster
             CallOptions Within = CallOptions.Within(TimeSpan.FromSeconds(8));
             string recoveryCode;
 
-            // --- tài khoản
+            // --- accounts
             using (RpcConnection first = Open(me, "password123", "register"))
             {
-                // Mã khôi phục nằm trong PlayerWelcome; thử qua đường khôi phục thật bên dưới.
+                // The recovery code is in PlayerWelcome; the real recovery path is tested below.
             }
 
             Check("Duplicate name registration is rejected", Rejected(() => Open(me.ToUpperInvariant()[..1] + me[1..], "password123", "register")));
@@ -327,14 +335,14 @@ namespace MockCluster
 
             Check("Recovery lifts the login lock", !Rejected(() => Open(locked, "newpassword1", "login")));
 
-            // --- sảnh + phòng + online
+            // --- lobby, rooms and online list
             using (RpcConnection connection = Open(me, "password123", "login"))
             {
                 var lobby = new LobbyClient(connection);
                 RoomList list = await lobby.ListRoomsAsync(new ListRoomsRequest(), Within);
                 Check("ListRooms", list.Rooms.Count > 1, $"({string.Join(", ", list.Rooms.Select(r => $"{r.RoomKey}[{r.Players}/{r.Capacity}] {r.State}"))})");
 
-                // Hai người cùng xin phòng "auto": cụm giả cấp ngay; Nakama thật ghép cặp rồi cấp cùng một phòng.
+                // Two players ask for room "auto": the mock cluster answers at once; the real Nakama pairs them and gives both the same room.
                 using RpcConnection partner = Open(friend, "newpassword1", "login");
                 Task<RoomTicket> first = lobby.JoinRoomAsync(new JoinRoomRequest { RoomKey = "auto", Version = "1.0" }, CallOptions.Within(TimeSpan.FromSeconds(25)));
                 Task<RoomTicket> second = new LobbyClient(partner).JoinRoomAsync(new JoinRoomRequest { RoomKey = "auto", Version = "1.0" }, CallOptions.Within(TimeSpan.FromSeconds(25)));
@@ -366,13 +374,13 @@ namespace MockCluster
                     Check("JoinRoom non-existent room is rejected", true);
                 }
 
-                // --- đổi mật khẩu
+                // --- password change
                 ActionResult changed = await lobby.ChangePasswordAsync(new ChangePasswordRequest { OldPassword = "password123", NewPassword = "password456" }, Within);
                 Check("Change password", changed.Ok);
                 bool wrongOld = false;
                 try
                 {
-                    await lobby.ChangePasswordAsync(new ChangePasswordRequest { OldPassword = "khongdung123", NewPassword = "password789" }, Within);
+                    await lobby.ChangePasswordAsync(new ChangePasswordRequest { OldPassword = "notright123", NewPassword = "password789" }, Within);
                 }
                 catch (RpcException)
                 {
@@ -384,7 +392,7 @@ namespace MockCluster
 
             Check("Login with the old password after change is rejected", Rejected(() => Open(me, "password123", "login")));
 
-            // --- bảng điểm + kỷ lục do pod báo
+            // --- scoreboard and records reported by a pod
             using (RpcConnection pod = await RpcConnection.Connect(
                 $"127.0.0.1:{podPort}",
                 NetSchema.Build(),
@@ -421,7 +429,7 @@ namespace MockCluster
 
                 Check("Best record stores the highest step count", profile.BestSteps == 5 && profile.Matches >= 1, $"(best={profile.BestSteps}, matches={profile.Matches})");
 
-                // --- bạn bè + lời mời
+                // --- friends and invites
                 using RpcConnection other = Open(friend, "newpassword1", "login");
                 var otherLobby = new LobbyClient(other);
                 await lobby.FriendActionAsync(new FriendActionRequest { Action = "request", Target = friend }, Within);
@@ -455,7 +463,7 @@ namespace MockCluster
             return ok;
         }
 
-        /// <summary>Đăng ký rồi lấy mã khôi phục bằng Lobby.TakeRecoveryCode.</summary>
+        /// <summary>Registers, then fetches the recovery code with Lobby.TakeRecoveryCode.</summary>
         private static string RegisterAndGetCode(string player, string password, int port)
         {
             var login = new PlayerLogin { Player = player, Mode = "register", Secret = Encoding.UTF8.GetBytes(password) };
@@ -465,7 +473,7 @@ namespace MockCluster
             return taken.Ok ? taken.Message : "";
         }
 
-        /// <summary>Kết nối qua TLS tới cổng đầu cuối: đúng pin thì vào được và gọi RPC; sai pin thì bị từ chối.</summary>
+        /// <summary>Connects to the TLS endpoint: the right pin gets in and can call RPCs; a wrong pin is rejected.</summary>
         private static async Task<bool> TlsSelfTest(TlsTerminator tls)
         {
             if (tls == null)

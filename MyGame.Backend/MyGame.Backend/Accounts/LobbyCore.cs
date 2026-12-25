@@ -10,8 +10,8 @@ using MyGame.Backend.Models;
 namespace MyGame.Backend
 {
     /// <summary>
-    /// Phần "sảnh" dùng chung giữa backend thật và cụm giả: đổi mật khẩu, hồ sơ, bạn bè, lời mời vào phòng và bảng điểm.
-    /// Principal của người chơi có tài khoản chính là tên chuẩn hoá (chữ thường).
+    /// The lobby logic shared by the real backend and the mock cluster: password change, profiles, friends, room invites and the scoreboard.
+    /// The principal of a player with an account is the normalized (lowercase) name.
     /// </summary>
     public sealed class LobbyCore
     {
@@ -54,13 +54,13 @@ namespace MyGame.Backend
 
         public AccountService Accounts => accounts;
 
-        // ------------------------------------------------------------ tài khoản
+        // ------------------------------------------------------------ account
 
         public async Task<ActionResult> ChangePassword(string principal, ChangePasswordRequest request)
         {
             await Guard(() => accounts.ChangePasswordAsync(principal, request.OldPassword, request.NewPassword));
             Metrics?.Count("password_changes_total");
-            return new ActionResult { Ok = true, Message = "đã đổi mật khẩu" };
+            return new ActionResult { Ok = true, Message = "password changed" };
         }
 
         public async Task<PlayerProfile> GetProfile(string principal, ProfileRequest request)
@@ -70,7 +70,7 @@ namespace MyGame.Backend
             return new PlayerProfile { Name = view.Name, BestSteps = view.BestSteps, Matches = view.Matches, CreatedUnix = view.CreatedUnix };
         }
 
-        // ------------------------------------------------------------ bạn bè & lời mời
+        // ------------------------------------------------------------ friends and invites
 
         public async Task<SocialState> Social(string principal)
         {
@@ -125,21 +125,21 @@ namespace MyGame.Backend
                 case "request":
                     await Guard(() => accounts.RequestFriendAsync(principal, target));
                     Metrics?.Count("friend_requests_total");
-                    return new ActionResult { Ok = true, Message = "đã gửi lời mời kết bạn" };
+                    return new ActionResult { Ok = true, Message = "friend request sent" };
                 case "accept":
                     await Guard(() => accounts.AcceptFriendAsync(principal, target));
-                    return new ActionResult { Ok = true, Message = "đã thành bạn" };
+                    return new ActionResult { Ok = true, Message = "you are now friends" };
                 case "decline":
                     await Guard(() => accounts.DeclineFriendAsync(principal, target));
-                    return new ActionResult { Ok = true, Message = "đã từ chối" };
+                    return new ActionResult { Ok = true, Message = "declined" };
                 case "remove":
                     await Guard(() => accounts.RemoveFriendAsync(principal, target));
-                    return new ActionResult { Ok = true, Message = "đã xoá bạn" };
+                    return new ActionResult { Ok = true, Message = "friend removed" };
                 case "dismiss-invite":
                     DismissInvite(principal, target);
                     return new ActionResult { Ok = true };
                 default:
-                    throw new RpcException(Status.InvalidArgument("hành động bạn bè không hợp lệ"));
+                    throw new RpcException(Status.InvalidArgument("invalid friend action"));
             }
         }
 
@@ -147,13 +147,13 @@ namespace MyGame.Backend
         {
             if (string.IsNullOrWhiteSpace(request.Room))
             {
-                throw new RpcException(Status.InvalidArgument("hãy vào một phòng trước khi mời bạn"));
+                throw new RpcException(Status.InvalidArgument("join a room before inviting a friend"));
             }
 
             bool friends = await Guard(() => accounts.AreFriendsAsync(principal, request.To));
             if (!friends)
             {
-                throw new RpcException(Status.FailedPrecondition("chỉ mời được bạn bè"));
+                throw new RpcException(Status.FailedPrecondition("you can only invite friends"));
             }
 
             string to = AccountService.Canonical(request.To);
@@ -165,7 +165,7 @@ namespace MyGame.Backend
             }
 
             Metrics?.Count("room_invites_total");
-            return new ActionResult { Ok = true, Message = "đã gửi lời mời" };
+            return new ActionResult { Ok = true, Message = "invite sent" };
         }
 
         private void DismissInvite(string principal, string from)
@@ -179,7 +179,7 @@ namespace MyGame.Backend
             }
         }
 
-        // ------------------------------------------------------------ bảng điểm
+        // ------------------------------------------------------------ scoreboard
 
         public ScoreboardState Scoreboard(ScoreboardRequest request)
         {
@@ -198,7 +198,7 @@ namespace MyGame.Backend
             return state;
         }
 
-        /// <summary>Pod báo bảng điểm hiện tại của một phòng (mỗi vài giây). Cập nhật bảng, kỷ lục và số trận.</summary>
+        /// <summary>A pod reports the current scoreboard of a room (every few seconds). Updates the scoreboard, the records and the match counts.</summary>
         public void ReportScores(ScoreReport report)
         {
             Metrics?.Count("score_reports_total");
@@ -265,7 +265,7 @@ namespace MyGame.Backend
                     }
                     else
                     {
-                        // Lần đầu thấy người chơi trong phòng: lấy tên hiển thị + kỷ lục, và tính một trận.
+                        // First time this player is seen in the room: load the display name and the record, and count one match.
                         string name = entry.Player;
                         uint best = 0;
                         try
@@ -277,7 +277,7 @@ namespace MyGame.Backend
                         }
                         catch (AccountException)
                         {
-                            // khách (chưa có tài khoản): vẫn lên bảng điểm, không lưu kỷ lục
+                            // a guest (no account) still appears on the scoreboard, but no record is saved
                         }
 
                         row = new ScoreEntry { Name = name, Steps = entry.Steps, Best = best };
@@ -308,7 +308,7 @@ namespace MyGame.Backend
             }
         }
 
-        // ------------------------------------------------------------ ánh xạ lỗi
+        // ------------------------------------------------------------ error mapping
 
         private static async Task Guard(Func<Task> action)
         {

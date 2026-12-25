@@ -8,8 +8,8 @@ using Grpc.Core;
 namespace MyGame.Server
 {
     /// <summary>
-    /// Quản lý vòng đời pod với Agones sidecar trong Kubernetes (gRPC port 9357).
-    /// Nếu chạy ngoài cluster (môi trường dev local), toàn bộ phương thức là no-op.
+    /// Manages the pod's lifecycle with the Agones sidecar in Kubernetes (gRPC port 9357).
+    /// Outside a cluster (local development) every method is a no-op.
     /// </summary>
     internal sealed class AgonesLifecycle : IDisposable
     {
@@ -22,6 +22,9 @@ namespace MyGame.Server
         private bool shuttingDown;
 
         public bool Enabled => agones != null;
+
+        /// <summary>Called when the room stayed empty for the whole grace period. It has to stop the pod.</summary>
+        public Func<Task> OnEmptyTimeout { get; set; } = () => Task.CompletedTask;
 
         private AgonesLifecycle(AgonesSDK agones)
         {
@@ -40,8 +43,8 @@ namespace MyGame.Server
             var sdk = new AgonesSDK();
             bool ready = false;
 
-            // Sidecar Agones khởi động chậm hơn container game server vài trăm ms.
-            // Thử lại ReadyAsync tối đa 60 lần x 500 ms = 30 giây.
+            // The Agones sidecar starts a few hundred milliseconds after the game server container.
+            // Retry ReadyAsync up to 60 times, 500 ms apart = 30 seconds.
             for (int attempt = 1; attempt <= 60; attempt++)
             {
                 try
@@ -97,8 +100,8 @@ namespace MyGame.Server
         }
 
         /// <summary>
-        /// Pod giữ được room từ directory. Chưa có người chơi nên vẫn ở trạng thái Ready;
-        /// chỉ chuyển Allocated khi người chơi đầu tiên kết nối.
+        /// The pod got its room from the directory. There are no players yet, so it stays Ready;
+        /// it becomes Allocated only when the first player connects.
         /// </summary>
         public Task OnRoomAcquiredAsync(string room)
         {
@@ -114,7 +117,7 @@ namespace MyGame.Server
                 activePlayers.Add(peerId);
                 Console.WriteLine($"[Agones] player {peerId} connected (active: {activePlayers.Count})");
 
-                // Có người quay lại trong thời gian chờ -> hủy đếm ngược tắt pod.
+                // Someone came back within the grace period: cancel the countdown.
                 emptyTimer?.Cancel();
                 emptyTimer = null;
 
@@ -143,7 +146,7 @@ namespace MyGame.Server
                 Console.Error.WriteLine($"[Agones] AllocateAsync error: {ex.Message}");
                 lock (stateLock)
                 {
-                    // Cho phép thử lại ở lần kết nối kế tiếp.
+                    // Allow another try on the next connection.
                     allocated = false;
                 }
             }
@@ -172,9 +175,9 @@ namespace MyGame.Server
         }
 
         /// <summary>
-        /// Phòng đã trống: đợi một khoảng ngắn (phòng trường hợp mất kết nối thoáng qua)
-        /// rồi Shutdown. Fleet tự tạo GameServer mới ở trạng thái Ready thay thế, nên pod không
-        /// bao giờ ở trạng thái Ready mà vẫn giữ room của một phiên cũ.
+        /// The room is empty: wait a short while (in case of a brief disconnect),
+        /// then Shutdown. The Fleet creates a new Ready GameServer in its place, so a pod is
+        /// never Ready while it still holds the room of an earlier session.
         /// </summary>
         private async Task ShutdownWhenStillEmptyAsync(CancellationTokenSource timer)
         {
@@ -197,8 +200,7 @@ namespace MyGame.Server
                 }
             }
 
-            await ShutdownAsync();
-            Environment.Exit(0);
+            await OnEmptyTimeout();
         }
 
         public async Task ShutdownAsync()

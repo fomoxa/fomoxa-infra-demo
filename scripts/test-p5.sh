@@ -5,7 +5,7 @@ ROOM1="${1:-arena:1}"
 ROOM2="${2:-arena:2}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-echo "=== P5 DoD check on WSL: K8s GameServer + Agones ==="
+echo "=== Game server check on Kubernetes + Agones, from WSL ==="
 
 echo -e "\n1/3 Checking GameServers in the K8s cluster..."
 if ! kubectl get gs -n fomoxa >/dev/null 2>&1; then
@@ -17,13 +17,14 @@ fi
 kubectl get gs -n fomoxa -o custom-columns=NAME:.metadata.name,STATE:.status.state,ADDRESS:.status.address,PORT:.status.ports[0].port
 
 echo -e "\n2/3 Starting test clients..."
-# Unity Player la ban build Windows (.exe): goi PowerShell qua WSL interop.
-# kubectl trong test-p5.ps1 duoc chuyen ve kubectl cua WSL (noi co kubeconfig k3d).
+# The Unity player is a Windows build (.exe): call PowerShell through WSL interop.
+# kubectl in test-p5.ps1 is redirected to the kubectl of WSL (where the k3d kubeconfig is).
 if command -v powershell.exe >/dev/null 2>&1; then
     echo "Windows Host Interop detected, launching test-p5.ps1 (kubectl via WSL)..."
     WIN_SCRIPT=$(wslpath -w "$REPO_ROOT/scripts/test-p5.ps1")
-    export FOMOXA_KUBECTL_WSL=1
-    export WSLENV="FOMOXA_KUBECTL_WSL${WSLENV:+:$WSLENV}"
+    export FOMOXA_KUBECTL_WSL="$(command -v kubectl)"
+    export FOMOXA_KUBECTL_DISTRO="$WSL_DISTRO_NAME"
+    export WSLENV="FOMOXA_KUBECTL_WSL:FOMOXA_KUBECTL_DISTRO${WSLENV:+:$WSLENV}"
     EXTRA=()
     [[ "${TEST_SCALE:-}" == "1" ]] && EXTRA+=(-TestScale)
     powershell.exe -ExecutionPolicy Bypass -File "$WIN_SCRIPT" -Room1 "$ROOM1" -Room2 "$ROOM2" ${EXTRA[@]+"${EXTRA[@]}"}

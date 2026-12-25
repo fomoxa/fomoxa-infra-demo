@@ -1,8 +1,8 @@
-# Multi-stage build cho game server (console MyGame.Server trên .NET 8)
+# Multi-stage build of the game server (console MyGame.Server on .NET 8)
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
-# Sao chép vendor dependencies, model mạng, generated code và project console server
+# Copy the vendored dependencies, network models, generated code and the console server project
 COPY server-deps/ server-deps/
 COPY MyGame/Assets/Network/Player.cs MyGame/Assets/Network/Player.cs
 COPY MyGame/Assets/Network/Models/ MyGame/Assets/Network/Models/
@@ -13,7 +13,7 @@ COPY MyGame/Server~/ MyGame/Server~/
 
 RUN dotnet publish MyGame/Server~/MyGame.Server.csproj -c Release -o /app
 
-# Runtime image gọn nhẹ
+# Small runtime image
 FROM mcr.microsoft.com/dotnet/runtime:8.0
 WORKDIR /app
 

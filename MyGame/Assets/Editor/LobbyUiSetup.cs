@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Gắn giao diện (UI Toolkit) vào scene:
-///   - scene Lobby: Assets/UI/Lobby.uxml  (đăng nhập, danh sách phòng, người online)
-///   - scene Game : Assets/UI/MatchHud.uxml (HUD trong trận)
-/// Menu: Tools/Demo/Add Lobby UI (scene đang mở). "Rebuild Scene" gọi sẵn cho cả hai scene.
+/// Attaches the UI (UI Toolkit) to a scene:
+///   - scene Lobby: Assets/UI/Lobby.uxml  (login, room list, online players)
+///   - scene Game : Assets/UI/MatchHud.uxml (in-match HUD)
+/// Menu: Tools/Demo/Add Lobby UI (the open scene). "Rebuild Scene" already calls it for both scenes.
 /// </summary>
 public static class LobbyUiSetup
 {
@@ -20,8 +20,8 @@ public static class LobbyUiSetup
     [MenuItem("Tools/Demo/Add Lobby UI")]
     public static void AddToOpenScene()
     {
-        var joiner = Object.FindFirstObjectByType<RoomJoiner>();
-        var launcher = Object.FindFirstObjectByType<Launcher>();
+        var joiner = Object.FindAnyObjectByType<RoomJoiner>();
+        var launcher = Object.FindAnyObjectByType<Launcher>();
         if (joiner == null && launcher == null)
         {
             Debug.LogError("[Lobby] scene has no RoomJoiner (Lobby scene) or Launcher (Game scene). Run Tools/Demo/Rebuild Scene.");
@@ -56,7 +56,7 @@ public static class LobbyUiSetup
 
     private static GameObject UiObject<T>(string name, string uxmlPath) where T : MonoBehaviour
     {
-        var existing = Object.FindFirstObjectByType<T>();
+        var existing = Object.FindAnyObjectByType<T>();
         GameObject go = existing != null ? existing.gameObject : new GameObject(name);
 
         var document = go.GetComponent<UIDocument>();

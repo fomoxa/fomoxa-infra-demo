@@ -1,10 +1,10 @@
-# THỬ NGHIỆM - KHÔNG được k8s-up áp dụng mặc định (đặt APPLY_INGRESS=1 để áp dụng).
+# EXPERIMENTAL: k8s-up does not apply this by default (set APPLY_INGRESS=1 to apply it).
 #
-# Chưa phải hardening production:
-#   - Chưa có TLS (cần cert-manager hoặc Secret TLS + spec.tls).
-#   - Chỉ route HTTP/WebSocket. Cổng 9600 của backend là fRPC qua TCP thô nên KHÔNG đi qua
-#     Ingress HTTP được; client kết nối thẳng vào Service LoadBalancer `backend` (9600).
-#   - k3s/k3d dùng Traefik (ingressClass "traefik"), không phải NGINX.
+# Not hardened for production:
+#   - No TLS (it needs cert-manager, or a TLS Secret and spec.tls).
+#   - Routes HTTP/WebSocket only. The backend's port 9600 is fRPC over raw TCP and CANNOT go through an
+#     HTTP Ingress; clients connect directly to the LoadBalancer Service `backend` (9600).
+#   - k3s/k3d uses Traefik (ingressClass "traefik"), not NGINX.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

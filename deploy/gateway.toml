@@ -1,6 +1,6 @@
-# Cấu hình fomoxa-gateway cho cụm test local.
-# Chạy từ thư mục deploy/:  ..\gateway\target\release\fomoxa-gateway.exe gateway.toml
-# Đường dẫn trong [keys] tính theo thư mục hiện tại lúc chạy.
+# fomoxa-gateway configuration for the local test cluster.
+# Run from deploy/:  ..\gateway\target\release\fomoxa-gateway.exe gateway.toml
+# Paths in [keys] are relative to the working directory at start.
 
 listen = "0.0.0.0:7777"
 pod_bind = "0.0.0.0:0"

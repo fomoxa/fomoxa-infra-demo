@@ -36,7 +36,7 @@ namespace MyGame.Network
             manager.ServerManager.OnRemoteConnectionState += OnRemoteConnectionState;
             manager.ClientManager.OnClientConnectionState += OnClientConnectionState;
 
-            // Vào từ sảnh: sảnh đã lấy ticket, scene này chỉ việc nối vào pod.
+            // Entered from the lobby: the lobby already has the ticket, so this scene only connects to the pod.
             if (MatchSession.TryTake(out RoomTicket ticket))
             {
                 Debug.Log($"[Match] {MatchSession.Room} -> {ticket.Address}:{ticket.Port}");
@@ -80,7 +80,7 @@ namespace MyGame.Network
 
         public bool ServerRunning => manager != null && manager.ServerManager.State != ServerState.Stopped;
 
-        /// <summary>Phòng đang chơi (do sảnh chọn); rỗng nếu chạy Host / pod trực tiếp.</summary>
+        /// <summary>Room being played (chosen in the lobby); empty when running Host or a pod directly.</summary>
         public string CurrentRoom => MatchSession.Room;
 
         public bool PodRunning => pod != null;
@@ -94,7 +94,7 @@ namespace MyGame.Network
 
         public void BeginPod() => StartPod(Environment.GetCommandLineArgs());
 
-        /// <summary>Thoát phòng / dừng server. Vào từ sảnh thì <see cref="OnClientConnectionState"/> đưa về scene sảnh.</summary>
+        /// <summary>Leaves the room or stops the server. After a lobby join, <see cref="OnClientConnectionState"/> returns to the lobby scene.</summary>
         public void LeaveRoom()
         {
             manager.ClientManager.StopConnection();
@@ -104,10 +104,10 @@ namespace MyGame.Network
                 return;
             }
 
-            // Nếu client chưa kịp chạy (Stopped ngay) thì không có sự kiện Stopped -> tự về sảnh.
+            // If the client never got to run (Stopped at once) there is no Stopped event, so return to the lobby here.
             if (!ClientRunning)
             {
-                MatchSession.ReturnToLobby("Đã rời phòng");
+                MatchSession.ReturnToLobby("Left the room");
             }
         }
 
@@ -264,17 +264,17 @@ namespace MyGame.Network
 
             if (args.State == ConnectionState.Started)
             {
-                joiner.SetNotice($"Đã vào phòng {MatchSession.Room}");
+                joiner.SetNotice($"Joined room {MatchSession.Room}");
                 return;
             }
 
-            // Rời phòng hoặc bị ngắt: về scene sảnh (RoomJoiner giữ nguyên phiên đăng nhập).
+            // Left the room or was disconnected: go back to the lobby scene (RoomJoiner keeps the login session).
             if (args.State == ConnectionState.Stopped)
             {
                 MatchSession.ReturnToLobby(
                     args.Reason == StopReason.None || args.Reason == StopReason.LocalStop
-                        ? "Đã rời phòng"
-                        : $"Mất kết nối phòng: {args.Reason}");
+                        ? "Left the room"
+                        : $"Lost the connection to the room: {args.Reason}");
             }
         }
     }

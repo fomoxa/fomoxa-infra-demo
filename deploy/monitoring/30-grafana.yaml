@@ -1,5 +1,5 @@
-# Grafana: datasource Prometheus + Loki va dashboard "Fomoxa - tong quan" duoc nap san.
-# Mat khau admin nam trong Secret `grafana-admin` (k8s-up tao ngau nhien):
+# Grafana: the Prometheus and Loki data sources and the "Fomoxa - overview" dashboard are preloaded.
+# The admin password is in the Secret `grafana-admin` (k8s-up creates a random one):
 #   kubectl get secret grafana-admin -n monitoring -o jsonpath='{.data.password}' | base64 -d
 apiVersion: v1
 kind: ConfigMap
@@ -39,7 +39,7 @@ data:
   fomoxa-overview.json: |
     {
       "uid": "fomoxa-overview",
-      "title": "Fomoxa - tổng quan",
+      "title": "Fomoxa - overview",
       "schemaVersion": 39,
       "version": 1,
       "refresh": "15s",
@@ -55,7 +55,7 @@ data:
         {
           "id": 1,
           "type": "stat",
-          "title": "Người chơi online",
+          "title": "Players online",
           "gridPos": {
             "x": 0,
             "y": 0,
@@ -87,7 +87,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Phòng đang có pod",
+          "title": "Rooms with a pod",
           "gridPos": {
             "x": 6,
             "y": 0,
@@ -119,7 +119,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Người trong phòng",
+          "title": "Players in rooms",
           "gridPos": {
             "x": 12,
             "y": 0,
@@ -183,7 +183,7 @@ data:
         {
           "id": 5,
           "type": "timeseries",
-          "title": "Đăng nhập / giây (theo kết quả)",
+          "title": "Logins per second (by result)",
           "gridPos": {
             "x": 0,
             "y": 6,
@@ -215,7 +215,7 @@ data:
         {
           "id": 6,
           "type": "timeseries",
-          "title": "Vào phòng / giây",
+          "title": "Room joins per second",
           "gridPos": {
             "x": 12,
             "y": 6,
@@ -247,7 +247,7 @@ data:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "Người chơi trên mỗi pod",
+          "title": "Players per pod",
           "gridPos": {
             "x": 0,
             "y": 14,
@@ -279,7 +279,7 @@ data:
         {
           "id": 8,
           "type": "timeseries",
-          "title": "Số bậc cao nhất mỗi pod",
+          "title": "Highest step per pod",
           "gridPos": {
             "x": 12,
             "y": 14,
@@ -311,7 +311,7 @@ data:
         {
           "id": 9,
           "type": "timeseries",
-          "title": "Fleet: tổng / allocated / ready",
+          "title": "Fleet: total / allocated / ready",
           "gridPos": {
             "x": 0,
             "y": 22,
@@ -343,7 +343,7 @@ data:
         {
           "id": 10,
           "type": "timeseries",
-          "title": "Báo cáo bảng điểm / giây",
+          "title": "Scoreboard reports per second",
           "gridPos": {
             "x": 12,
             "y": 22,

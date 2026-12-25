@@ -8,9 +8,9 @@ SERVER_KEY="${4:-}"
 USER_A="${5:-fomoxa-test-ana}"
 USER_B="${6:-fomoxa-test-bo}"
 
-# Canh bao neu cong 7350 dang duoc giu boi Nakama cua docker compose (khong phai cum k3d)
+# Warn when port 7350 is held by the Nakama of docker compose (and not by the k3d cluster)
 if [[ "$BASE" == *"127.0.0.1:7350"* ]] && command -v docker >/dev/null 2>&1; then
-    owner="$(docker ps --format '{{.Names}} {{.Ports}}' | grep -E '[:]7350->' | awk '{print $1}' || true)"
+    owner="$(docker ps --filter publish=7350 --format '{{.Names}}' | head -1)"
     if [[ -n "$owner" ]]; then
         echo "Note: port 7350 points to container '$owner'."
         if [[ "$owner" != k3d-* ]]; then
@@ -41,7 +41,7 @@ auth_device() {
         return 1
     fi
     
-    # Parse JWT payload de lay uid/sub
+    # Read uid/sub from the JWT payload
     local payload
     payload=$(echo "$token" | cut -d'.' -f2 | tr '_-' '/+')
     # Pad base64

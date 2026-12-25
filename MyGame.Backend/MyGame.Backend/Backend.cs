@@ -39,19 +39,9 @@ namespace MyGame.Backend
             if (nakama != null)
             {
                 Console.WriteLine($"[Nakama] config {settings.NakamaUrl}");
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        NakamaSession probe = await nakama.AuthenticateDevice("fomoxa-selftest-00001");
-                        Console.WriteLine($"[Nakama] self test ok {probe.UserId}");
-                    }
-                    catch (Exception problem)
-                    {
-                        Console.WriteLine($"[Nakama] self test failed: {problem.GetType().Name} {problem.Message}");
-                    }
-                });
+                _ = Task.Run(() => CheckNakama(nakama));
             }
+
             try
             {
                 backend.Listen(settings);
@@ -90,17 +80,17 @@ namespace MyGame.Backend
             var accountAuth = new AccountAuth(accounts);
             var core = new LobbyCore(accounts, online, accountAuth);
             var metrics = new Metrics();
-            metrics.Describe("logins_total", "Số lần đăng nhập / đăng ký / khôi phục theo kết quả");
-            metrics.Describe("joins_total", "Số lần xin vào phòng thành công");
-            metrics.Describe("score_reports_total", "Số báo cáo bảng điểm nhận từ pod");
-            metrics.Gauge("online_players", "Số người chơi online (báo có mặt trong 20 giây gần nhất)", () => online.Snapshot().Players.Count);
-            metrics.Gauge("rooms_reported", "Số phòng do pod báo lên", () => stats.Current().Count);
-            metrics.Gauge("room_players", "Tổng số người đang trong các phòng do pod báo lên", () => stats.Current().Sum(r => (double)r.Players));
+            metrics.Describe("logins_total", "Logins, registrations and recoveries by result");
+            metrics.Describe("joins_total", "Successful room join requests");
+            metrics.Describe("score_reports_total", "Scoreboard reports received from pods");
+            metrics.Gauge("online_players", "Players online (seen in the last 20 seconds)", () => online.Snapshot().Players.Count);
+            metrics.Gauge("rooms_reported", "Rooms reported by pods", () => stats.Current().Count);
+            metrics.Gauge("room_players", "Players in all rooms reported by pods", () => stats.Current().Sum(r => (double)r.Players));
             accountAuth.Metrics = metrics;
             core.Metrics = metrics;
             this.metrics = metrics;
             metrics.Serve(settings.MetricsListen);
-            Registry players = new LobbyServer(new Lobby(directory, nakama, sessions, stats, online, core)).Registry().Authenticate(new Players(nakama, sessions, accountAuth)).Build();
+            Registry players = new LobbyServer(new Lobby(directory, nakama!, sessions, stats, online, core)).Registry().Authenticate(new Players(nakama!, sessions, accountAuth)).Build();
             if (!string.IsNullOrEmpty(settings.PlayersTcp))
             {
                 RpcServer server = Started(RpcServer.Bind(settings.PlayersTcp, schema, players));
@@ -120,6 +110,34 @@ namespace MyGame.Backend
                 Registry pods = new PodGateServer(new PodGate(directory, stats, core)).Registry().Authenticate(new PodKeys(settings.PodKey)).Build();
                 RpcServer server = Started(RpcServer.Bind(settings.PodsTcp, schema, pods));
                 PodsTcp = server.LocalEndPoint;
+            }
+        }
+
+        // Nakama can start after the backend, so the check repeats for about a minute.
+        private static async Task CheckNakama(NakamaLink nakama)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    NakamaSession probe = await nakama.AuthenticateDevice("fomoxa-selftest-00001");
+                    Console.WriteLine($"[Nakama] self test ok {probe.UserId}");
+                    return;
+                }
+                catch (Exception problem) when (attempt < 30)
+                {
+                    if (attempt == 1)
+                    {
+                        Console.WriteLine($"[Nakama] not reachable yet, trying again: {problem.Message}");
+                    }
+
+                    await Task.Delay(2000);
+                }
+                catch (Exception problem)
+                {
+                    Console.WriteLine($"[Nakama] self test failed: {problem.GetType().Name} {problem.Message}");
+                    return;
+                }
             }
         }
 

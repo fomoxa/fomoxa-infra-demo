@@ -5,67 +5,62 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $secretRoot = Join-Path $repoRoot "deploy/secrets"
-$genKeysScript = Join-Path $PSScriptRoot "gen-keys.ps1"
 
-# 1. Đảm bảo keys đã tồn tại
-if (-not (Test-Path (Join-Path $secretRoot "directory/root"))) {
-    Write-Host "[gen-k8s-secrets] No keys found, calling gen-keys.ps1..." -ForegroundColor Yellow
-    & $genKeysScript
+function Publish-Secret {
+    param([string]$Name, [string[]]$Source)
+    $manifest = kubectl create secret @Source "--namespace=$Namespace" --dry-run=client -o yaml
+    if ($LASTEXITCODE -ne 0) { throw "creating the secret $Name failed" }
+    $manifest | kubectl apply -f -
+    if ($LASTEXITCODE -ne 0) { throw "applying the secret $Name failed" }
+}
+
+function Publish-FileSecret {
+    param([string]$Name, [System.Collections.Specialized.OrderedDictionary]$Files)
+    $source = @("generic", $Name)
+    foreach ($key in $Files.Keys) {
+        $source += "--from-file=$key=$(Join-Path $secretRoot $Files[$key])"
+    }
+    Publish-Secret $Name $source
+}
+
+# Creates only the keys that are missing.
+& (Join-Path $PSScriptRoot "gen-keys.ps1")
+if (-not (Test-Path (Join-Path $secretRoot "tls/tls.crt"))) {
+    & (Join-Path $PSScriptRoot "gen-tls-cert.ps1")
 }
 
 Write-Host "[gen-k8s-secrets] Creating Kubernetes Secrets in namespace '$Namespace'..." -ForegroundColor Cyan
 
-# 2. Tạo secret fomoxa-directory-keys
-kubectl create secret generic fomoxa-directory-keys `
-    --namespace=$Namespace `
-    --from-file=backend=(Join-Path $secretRoot "directory/backend") `
-    --from-file=pod=(Join-Path $secretRoot "directory/pod") `
-    --from-file=gateway=(Join-Path $secretRoot "directory/gateway") `
-    --from-file=admin=(Join-Path $secretRoot "directory/admin") `
-    --from-file=root=(Join-Path $secretRoot "directory/root") `
-    --dry-run=client -o yaml | kubectl apply -f -
+Publish-FileSecret "fomoxa-directory-keys" ([ordered]@{
+    backend = "directory/backend"
+    pod     = "directory/pod"
+    gateway = "directory/gateway"
+    admin   = "directory/admin"
+    root    = "directory/root"
+})
 
-# 3. Tạo secret fomoxa-backend-keys (chứa backend key và backend-pod key)
-kubectl create secret generic fomoxa-backend-keys `
-    --namespace=$Namespace `
-    --from-file=backend=(Join-Path $secretRoot "directory/backend") `
-    --from-file=backend-pod=(Join-Path $secretRoot "backend-pod") `
-    --dry-run=client -o yaml | kubectl apply -f -
+Publish-FileSecret "fomoxa-backend-keys" ([ordered]@{
+    backend       = "directory/backend"
+    "backend-pod" = "backend-pod"
+})
 
-# 4. Tạo secret fomoxa-pod-key (cho game server pod)
-kubectl create secret generic fomoxa-pod-key `
-    --namespace=$Namespace `
-    --from-file=pod=(Join-Path $secretRoot "directory/pod") `
-    --dry-run=client -o yaml | kubectl apply -f -
+# For the game servers: the key of the directory, and separately the key of the backend.
+Publish-FileSecret "fomoxa-pod-key" ([ordered]@{ pod = "directory/pod" })
+Publish-FileSecret "fomoxa-backend-pod-key" ([ordered]@{ "backend-pod" = "backend-pod" })
 
-# 5. Tạo secret fomoxa-backend-pod-key (pod -> backend, chỉ chứa key backend-pod)
-kubectl create secret generic fomoxa-backend-pod-key `
-    --namespace=$Namespace `
-    --from-file=backend-pod=(Join-Path $secretRoot "backend-pod") `
-    --dry-run=client -o yaml | kubectl apply -f -
+Publish-FileSecret "fomoxa-nakama" ([ordered]@{
+    "server-key"       = "nakama/server-key"
+    "http-key"         = "nakama/http-key"
+    "console-password" = "nakama/console-password"
+    "session-key"      = "nakama/session-key"
+    "refresh-key"      = "nakama/refresh-key"
+    "db-password"      = "nakama/db-password"
+})
 
-# 6. Nakama: key riêng, mật khẩu console và DB
-$nakama = Join-Path $secretRoot "nakama"
-kubectl create secret generic fomoxa-nakama `
-    --namespace=$Namespace `
-    --from-file=server-key=(Join-Path $nakama "server-key") `
-    --from-file=http-key=(Join-Path $nakama "http-key") `
-    --from-file=console-password=(Join-Path $nakama "console-password") `
-    --from-file=session-key=(Join-Path $nakama "session-key") `
-    --from-file=refresh-key=(Join-Path $nakama "refresh-key") `
-    --from-file=db-password=(Join-Path $nakama "db-password") `
-    --dry-run=client -o yaml | kubectl apply -f -
-
-# 7. TLS cho cổng 9643
-$tls = Join-Path $secretRoot "tls"
-if (-not (Test-Path (Join-Path $tls "tls.crt"))) {
-    & "$PSScriptRoot\gen-tls-cert.ps1" | Out-Null
-}
-kubectl create secret tls fomoxa-tls `
-    --namespace=$Namespace `
-    --cert=(Join-Path $tls "tls.crt") `
-    --key=(Join-Path $tls "tls.key") `
-    --dry-run=client -o yaml | kubectl apply -f -
+Publish-Secret "fomoxa-tls" @(
+    "tls", "fomoxa-tls",
+    "--cert=$(Join-Path $secretRoot 'tls/tls.crt')",
+    "--key=$(Join-Path $secretRoot 'tls/tls.key')"
+)
 
 Write-Host "[gen-k8s-secrets] Finished creating K8s secrets!" -ForegroundColor Green
-

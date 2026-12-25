@@ -1,6 +1,6 @@
-# Log tap trung: Loki (1 instance, luu file) + Promtail (DaemonSet doc log cua moi pod trong namespace fomoxa).
-# Xem log trong Grafana > Explore > Loki: {namespace="fomoxa", app="backend"} hoac {pod=~"fomoxa-server-.*"}.
-# Luu y: gia tri mac dinh phu hop dev / demo; production nen dung luu tru ben (PVC / object storage).
+# Central logs: Loki (1 instance, file storage) and Promtail (a DaemonSet that reads the logs of every pod in namespace fomoxa).
+# Read them in Grafana > Explore > Loki: {namespace="fomoxa", app="backend"} or {pod=~"fomoxa-server-.*"}.
+# The defaults suit development and demos; use durable storage (PVC / object storage) in production.
 apiVersion: v1
 kind: ConfigMap
 metadata:

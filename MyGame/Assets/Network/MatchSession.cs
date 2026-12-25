@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 namespace MyGame.Network
 {
     /// <summary>
-    /// Cầu nối giữa scene sảnh (Lobby) và scene trận đấu (Game): sảnh đăng nhập, chọn phòng, lấy ticket rồi
-    /// <see cref="Begin"/>; scene Game được tải SAU KHI có ticket, <see cref="Launcher"/> lấy ticket ra và nối vào pod.
+    /// The bridge between the lobby scene (Lobby) and the match scene (Game): the lobby logs in, picks a room, gets a ticket, then calls
+    /// <see cref="Begin"/>; the Game scene loads only AFTER the ticket arrived, and <see cref="Launcher"/> takes it and connects to the pod.
     /// </summary>
     public static class MatchSession
     {
@@ -15,10 +15,10 @@ namespace MyGame.Network
 
         private static RoomTicket pending;
 
-        /// <summary>Phòng đang chơi (hoặc vừa chọn).</summary>
+        /// <summary>Room being played (or just chosen).</summary>
         public static string Room { get; private set; } = "";
 
-        /// <summary>Đang trong trận do sảnh mở (khác với chạy Host / pod trực tiếp).</summary>
+        /// <summary>In a match opened from the lobby (as opposed to running Host or a pod directly).</summary>
         public static bool FromLobby { get; private set; }
 
         public static void Begin(string room, RoomTicket ticket)
@@ -36,7 +36,7 @@ namespace MyGame.Network
             return ticket != null;
         }
 
-        /// <summary>Rời trận và tải lại scene sảnh; thông báo hiện ở sảnh.</summary>
+        /// <summary>Leaves the match and reloads the lobby scene; the notice is shown in the lobby.</summary>
         public static void ReturnToLobby(string notice)
         {
             if (!FromLobby)

@@ -1,11 +1,11 @@
-﻿# Sao chép phần source mà console server cần từ 2 package Fomoxa vào server-deps\.
+﻿# Copies the source the console server needs from the 2 Fomoxa packages into server-deps\.
 #
-# Lý do: console server (MyGame\Server~) biên dịch *source* của package chứ không
-# tham chiếu DLL. Đường dẫn thật nằm ở MyGame\Library\PackageCache\com.fomoxa.*@<hash>
-# - có hash, không commit được, và bị .gitignore. server-deps\ là bản vendor cố định
-# để `dotnet build` và Docker build không phụ thuộc máy đang có PackageCache gì.
+# The console server (MyGame\Server~) compiles the package *source*; it does not
+# reference DLLs. The packages are in MyGame\Library\PackageCache\com.fomoxa.*@<hash>:
+# the folder name has a hash and is in .gitignore. server-deps\ is a fixed copy,
+# so `dotnet build` and the Docker build do not depend on the PackageCache of a machine.
 #
-# Chạy lại mỗi khi đổi version package trong MyGame\Packages\manifest.json:
+# Run again after changing a package version in MyGame\Packages\manifest.json:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-server-deps.ps1
 
 $ErrorActionPreference = "Stop"
@@ -100,23 +100,24 @@ $netSource = Source-Of "com.fomoxa.networking" $networking
 $rpcSource = Source-Of "com.fomoxa.rpc" $rpc
 
 $manifest = Join-Path $target "README.md"
-@"
+$readme = @"
 # server-deps
 
-Bản vendor của phần source 2 package Fomoxa mà ``MyGame\Server~`` biên dịch.
-**Sinh tự động** bằng ``scripts\sync-server-deps.ps1`` - đừng sửa tay.
+Copy of the source of the 2 Fomoxa packages that ``MyGame\Server~`` compiles.
+**Generated** by ``scripts\sync-server-deps.ps1``. Do not edit by hand.
 
-| Package | Version | Nguồn |
+| Package | Version | Source |
 |---|---|---|
 | ``com.fomoxa.networking`` | $netVersion | ``$netSource`` |
 | ``com.fomoxa.rpc`` | $rpcVersion | ``$rpcSource`` |
 
-Đã sao chép: ``Runtime/Core`` (gồm ``Generators/*.dll``), ``Standalone~`` (``*.cs``, ``*.props``,
+Copied: ``Runtime/Core`` (with ``Generators/*.dll``), ``Standalone~`` (``*.cs``, ``*.props``,
 ``*.csproj``), ``Runtime/Plugins/*.dll`` (networking);
-``Runtime/Fomoxa.Rpc``, ``Runtime/Directory``, ``Runtime/Generators/*.dll`` (rpc). Bỏ
-``Runtime/Unity``, ``Editor``, ``Tests`` vì console server không dùng UnityEngine.
-"@ | Set-Content -Path $manifest -Encoding utf8
+``Runtime/Fomoxa.Rpc``, ``Runtime/Directory``, ``Runtime/Generators/*.dll`` (rpc). Left out:
+``Runtime/Unity``, ``Editor`` and ``Tests``, because the console server does not use UnityEngine.
+"@
+[IO.File]::WriteAllText($manifest, $readme.Replace("`r`n", "`n") + "`n")
 
-Write-Host "server-deps: $count file"
+Write-Host "server-deps: $count files"
 Write-Host "  com.fomoxa.networking $netVersion"
 Write-Host "  com.fomoxa.rpc        $rpcVersion"

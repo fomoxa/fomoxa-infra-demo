@@ -1,4 +1,4 @@
-# Multi-stage build cho fomoxa-directory (Rust)
+# Multi-stage build of fomoxa-directory (Rust)
 FROM rust:1.88-bookworm AS build
 WORKDIR /src
 
@@ -6,7 +6,7 @@ COPY gateway/ .
 
 RUN cargo build --release -p fomoxa-directory
 
-# Runtime image gọn nhẹ
+# Small runtime image
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 

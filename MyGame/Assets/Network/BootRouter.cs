@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 namespace MyGame.Network
 {
     /// <summary>
-    /// Đặt trong scene sảnh (scene đầu tiên của bản build). Các chế độ dòng lệnh không cần sảnh
-    /// (-pod, -host, -client) bỏ qua sảnh và vào thẳng scene Game như trước.
+    /// Placed in the lobby scene (the first scene of the build). The command-line modes that need no lobby
+    /// (-pod, -host, -client) skip it and go straight to the Game scene.
     /// </summary>
     public sealed class BootRouter : MonoBehaviour
     {

@@ -23,5 +23,5 @@ sysinfo.txt
 *.stackdump
 crashlytics-build.properties
 
-# Console server (P5): csproj viet tay, khong phai Unity sinh
+# Console server: this csproj is written by hand, Unity does not generate it
 !Server~/*.csproj

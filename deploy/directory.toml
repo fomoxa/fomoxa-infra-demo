@@ -1,11 +1,11 @@
-# Cấu hình fomoxa-directory cho cụm test local.
-# Chạy từ thư mục deploy/:  ..\gateway\target\release\fomoxa-directory.exe directory.toml
-# Đường dẫn trong [keys] tính theo thư mục hiện tại lúc chạy.
+# fomoxa-directory configuration for the local test cluster.
+# Run from deploy/:  ..\gateway\target\release\fomoxa-directory.exe directory.toml
+# Paths in [keys] are relative to the working directory at start.
 
 listen = "0.0.0.0:9500"
 admin_listen = "0.0.0.0:9501"
 
-# Có gateway phía trước: Allocate trả địa chỉ này thay cho địa chỉ thật của pod.
+# A gateway sits in front: Allocate returns this address, not the pod's own address.
 public_address = "127.0.0.1:7777"
 
 grace_seconds = 30

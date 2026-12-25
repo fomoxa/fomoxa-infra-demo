@@ -6,9 +6,9 @@ using Fomoxa.Networking.Transports;
 namespace MyGame.Network
 {
     /// <summary>
-    /// Kiểm tra chứng chỉ TLS của backend bằng vân tay SHA-256 của chứng chỉ lá (certificate pinning).
-    /// Dùng cho chứng chỉ tự ký khi dev / mạng nội bộ; chứng chỉ do CA công cộng cấp thì không cần pin
-    /// (để trống pin, RoomJoiner dùng bộ gốc Mozilla có sẵn của thư viện).
+    /// Checks the backend's TLS certificate by the SHA-256 fingerprint of the leaf certificate (certificate pinning).
+    /// For self-signed certificates in development or on an internal network; a certificate from a public CA needs no pin
+    /// (leave the pin empty and RoomJoiner uses the Mozilla root set that ships with the library).
     /// </summary>
     public sealed class PinnedCertificateCheck : ITlsCertificateCheck
     {
@@ -35,7 +35,7 @@ namespace MyGame.Network
         {
             if (chain == null || chain.Count == 0)
             {
-                rejection = "server không gửi chứng chỉ";
+                rejection = "the server sent no certificate";
                 return false;
             }
 
@@ -49,7 +49,7 @@ namespace MyGame.Network
                 }
             }
 
-            rejection = "vân tay chứng chỉ của server không khớp với pin đã cấu hình";
+            rejection = "the server certificate fingerprint does not match the configured pin";
             return false;
         }
 
@@ -58,7 +58,7 @@ namespace MyGame.Network
             string clean = (hex ?? "").Replace(":", "").Replace(" ", "").Trim();
             if (clean.Length % 2 != 0)
             {
-                throw new FormatException("pin phải là chuỗi hex");
+                throw new FormatException("the pin must be a hex string");
             }
 
             var bytes = new byte[clean.Length / 2];

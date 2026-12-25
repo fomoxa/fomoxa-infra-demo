@@ -6,10 +6,10 @@ using Fomoxa.Networking.Transports;
 namespace MyGame.Server
 {
     /// <summary>
-    /// Listener UDP mã hoá của pod, nhưng ticket key chỉ có sau khi directory register.
-    /// Vì <see cref="EncryptedUdpTransportFactory"/> là bất biến, factory này giữ
-    /// token hiện tại và dựng factory thật mỗi lần <see cref="CreateListener"/> -
-    /// đúng cách <c>EncryptedUdpNetworkTransport</c> làm ở phía Unity.
+    /// The pod's encrypted UDP listener. The ticket key exists only after the pod registered with the directory.
+    /// <see cref="EncryptedUdpTransportFactory"/> is immutable, so this factory keeps
+    /// the current token and builds the real factory at each <see cref="CreateListener"/>,
+    /// the same way <c>EncryptedUdpNetworkTransport</c> does on the Unity side.
     /// </summary>
     internal sealed class PodTransport : ITransportFactory
     {
@@ -40,7 +40,7 @@ namespace MyGame.Server
         {
             if (tokens == null)
             {
-                throw new InvalidOperationException("pod chua co ticket key tu directory");
+                throw new InvalidOperationException("the pod has no ticket key from the directory yet");
             }
 
             var server = new EncryptedUdpTransportFactory(registry, tokens, target, BehindGateway);

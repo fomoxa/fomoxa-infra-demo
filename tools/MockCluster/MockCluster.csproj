@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Cụm giả để test client Unity trên một máy: directory giả (:9500) + backend giả (:9600)
-       + (tuỳ chọn) khởi chạy các pod thật của MyGame.Server. Dùng cùng source/codec với Server~
-       nên không cần Nakama, Agones, K8s hay gateway. -->
+  <!-- Mock cluster for testing the Unity client on one machine: a mock directory (:9500), a mock backend (:9600)
+       and, optionally, the real MyGame.Server pods. It uses the same source and codecs as Server~,
+       so it needs no Nakama, Agones, Kubernetes or gateway. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
@@ -30,7 +30,7 @@
     <Compile Include="$(Game)/Assets/Network/Rpc/Services.cs" />
     <Compile Include="*.cs" />
     <Compile Include="$(Game)/Assets/Network/PinnedCertificateCheck.cs" />
-    <!-- Dùng chung với backend thật để hành vi Presence giống nhau -->
+    <!-- Shared with the real backend so that Presence behaves the same -->
     <Compile Include="$(MSBuildThisFileDirectory)../../MyGame.Backend/MyGame.Backend/OnlinePlayers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../MyGame.Backend/MyGame.Backend/Accounts/*.cs" />
   </ItemGroup>

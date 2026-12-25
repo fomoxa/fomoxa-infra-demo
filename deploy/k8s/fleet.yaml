@@ -1,3 +1,25 @@
+# Agones creates the agones-sdk account only in the namespaces of its gameservers.namespaces setting ("default" unless changed).
+# Every GameServer pod runs under this account, so the fomoxa namespace needs its own.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agones-sdk
+  namespace: fomoxa
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agones-sdk-access
+  namespace: fomoxa
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: agones-sdk
+subjects:
+  - kind: ServiceAccount
+    name: agones-sdk
+    namespace: fomoxa
+---
 apiVersion: "agones.dev/v1"
 kind: Fleet
 metadata:
@@ -64,7 +86,7 @@ spec:
                   value: "/secrets/backend-pod/backend-pod"
                 - name: FOMOXA_METRICS
                   value: "0.0.0.0:9611"
-                # Đủ phòng cho FleetAutoscaler (tối đa 16 pod); mỗi pod claim một phòng còn trống.
+                # Enough rooms for the FleetAutoscaler (up to 16 pods); each pod claims one free room.
                 - name: FOMOXA_ROOM
                   value: "arena:1,arena:2,arena:3,arena:4,arena:5,arena:6,arena:7,arena:8,arena:9,arena:10,arena:11,arena:12,arena:13,arena:14,arena:15,arena:16"
               volumeMounts:

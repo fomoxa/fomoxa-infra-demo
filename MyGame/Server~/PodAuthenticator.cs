@@ -6,9 +6,9 @@ using Fomoxa.Networking;
 namespace MyGame.Server
 {
     /// <summary>
-    /// Ghi nhớ ai là ai trên pod: ticket do backend cấp mang theo tên người chơi (ApplicationData) và được
-    /// chuyển cho pod dưới dạng ConnectionData. Pod nhận ngay mọi kết nối đã qua kiểm tra ticket; chỉ thêm việc
-    /// gắn peer id với tên để báo bảng điểm.
+    /// Remembers who is who on the pod: the ticket issued by the backend carries the player name (ApplicationData) and reaches
+    /// the pod as ConnectionData. The pod accepts every connection that passed the ticket check at once; this class only
+    /// links the peer id to the name for the scoreboard reports.
     /// </summary>
     internal sealed class PodAuthenticator : IServerAuthenticator
     {

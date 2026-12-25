@@ -1,8 +1,8 @@
-# Tuỳ chọn (APPLY_NETPOL=1 khi chạy k8s-up): chỉ cho các luồng cần thiết trong namespace fomoxa.
-# k3s/k3d có sẵn bộ thực thi NetworkPolicy (kube-router). Nếu có gì không
-# nối được sau khi áp dụng, gỡ bằng: kubectl delete -f deploy/k8s/networkpolicy.yaml
+# Optional (APPLY_NETPOL=1 when running k8s-up): allows only the connections the fomoxa namespace needs.
+# k3s/k3d ships a NetworkPolicy controller (kube-router). If something cannot
+# connect after applying this, remove it with: kubectl delete -f deploy/k8s/networkpolicy.yaml
 #
-# Luồng: client -> gateway (UDP 7777) -> pod (UDP 7778); client -> backend (9600/9601);
+# Connections: client -> gateway (UDP 7777) -> pod (UDP 7778); client -> backend (9600/9601);
 #        backend -> directory (9500), nakama (7350); nakama -> postgres (5432);
 #        gateway, pod -> directory (9500); pod -> backend (9602).
 apiVersion: networking.k8s.io/v1
@@ -37,7 +37,7 @@ spec:
   podSelector:
     matchLabels: { app: nakama }
   ingress:
-    # API 7350 (backend gọi, và script test qua LoadBalancer); console 7351 KHÔNG mở.
+    # API 7350 (called by the backend, and by the test scripts through the LoadBalancer); console 7351 is NOT opened.
     - ports:
         - { protocol: TCP, port: 7350 }
 ---
@@ -66,11 +66,11 @@ spec:
   podSelector:
     matchLabels: { app: backend }
   ingress:
-    # Người chơi (qua LoadBalancer)
+    # Players (through the LoadBalancer)
     - ports:
         - { protocol: TCP, port: 9600 }
         - { protocol: TCP, port: 9601 }
-    # Chỉ GameServer được báo cáo room
+    # Only GameServers may report rooms
     - from:
         - podSelector: { matchLabels: { agones.dev/role: gameserver } }
       ports:
@@ -114,7 +114,7 @@ spec:
     - ports:
         - { protocol: TCP, port: 9643 }
 ---
-# Prometheus (namespace monitoring) scrape metrics cua backend (9610) va pod (9611)
+# Prometheus (namespace monitoring) scrapes the metrics of the backend (9610) and the pods (9611)
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

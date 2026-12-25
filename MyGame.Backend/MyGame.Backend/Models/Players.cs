@@ -19,12 +19,12 @@ namespace MyGame.Backend.Models
         [Codec("rpc")]
         public byte[] Secret { get; set; } = Array.Empty<byte>();
 
-        /// <summary>"login" | "register" | "recover"; rỗng = kiểu cũ (DeviceId / chỉ có tên).</summary>
+        /// <summary>"login" | "register" | "recover"; empty = the older style (DeviceId, or only a name).</summary>
         [Network("string")]
         [Codec("rpc")]
         public string Mode { get; set; } = "";
 
-        /// <summary>Mã khôi phục (chỉ dùng khi Mode = "recover"; khi đó Secret là mật khẩu MỚI).</summary>
+        /// <summary>Recovery code (only used when Mode = "recover"; Secret is then the NEW password).</summary>
         [Network("bytes")]
         [Codec("rpc")]
         public byte[] Recovery { get; set; } = Array.Empty<byte>();
@@ -38,7 +38,7 @@ namespace MyGame.Backend.Models
         [Codec("rpc")]
         public string Player { get; set; } = "";
 
-        /// <summary>Mã khôi phục mới - chỉ có khi vừa đăng ký hoặc vừa khôi phục; hiện đúng một lần.</summary>
+        /// <summary>New recovery code, present only right after a registration or a recovery; shown exactly once.</summary>
         [Network("string")]
         [Codec("rpc")]
         public string RecoveryCode { get; set; } = "";

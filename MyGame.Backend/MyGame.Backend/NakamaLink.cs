@@ -82,14 +82,14 @@ namespace MyGame.Backend
 
             using JsonDocument document = await Send(request, cancellation).ConfigureAwait(false);
             string token = document.RootElement.GetProperty("token").GetString()
-                ?? throw new NakamaException("Nakama trả về session không có token");
+                ?? throw new NakamaException("Nakama returned a session without a token");
 
             return new NakamaSession { UserId = Subject(token), Token = token };
         }
 
         /// <summary>
-        /// Đăng nhập bằng email giả (name@fomoxa.local) + mật khẩu. Lần đầu dùng một tên thì Nakama tạo tài khoản
-        /// (create=true); các lần sau sai mật khẩu sẽ bị Nakama từ chối (401).
+        /// Logs in with a made-up email (name@fomoxa.local) and a password. The first use of a name makes Nakama create the account
+        /// (create=true); later attempts with a wrong password are rejected by Nakama (401).
         /// </summary>
         public async Task<NakamaSession> AuthenticatePassword(string player, string password, CancellationToken cancellation = default)
         {
@@ -102,7 +102,7 @@ namespace MyGame.Backend
 
             using JsonDocument document = await Send(request, cancellation).ConfigureAwait(false);
             string token = document.RootElement.GetProperty("token").GetString()
-                ?? throw new NakamaException("Nakama trả về session không có token");
+                ?? throw new NakamaException("Nakama returned a session without a token");
 
             return new NakamaSession { UserId = Subject(token), Token = token };
         }
@@ -153,12 +153,12 @@ namespace MyGame.Backend
             NakamaTicket? granted = document.RootElement.Deserialize<NakamaTicket>(Json);
             if (granted == null)
             {
-                throw new NakamaException("Nakama trả về verify_ticket rỗng");
+                throw new NakamaException("Nakama returned an empty verify_ticket response");
             }
 
             return granted.Ok || !string.IsNullOrEmpty(granted.Message)
                 ? granted
-                : new NakamaTicket { Ok = false, Message = "Nakama từ chối ticket" };
+                : new NakamaTicket { Ok = false, Message = "Nakama rejected the ticket" };
         }
 
         public void Dispose()
@@ -175,7 +175,7 @@ namespace MyGame.Backend
 
             using JsonDocument document = await Send(request, cancellation).ConfigureAwait(false);
             MatchState? state = document.RootElement.Deserialize<MatchState>(Json);
-            return state ?? throw new NakamaException($"Nakama trả về {name} rỗng");
+            return state ?? throw new NakamaException($"Nakama returned an empty {name} response");
         }
 
         private async Task<JsonDocument> Send(HttpRequestMessage request, CancellationToken cancellation)
@@ -187,11 +187,11 @@ namespace MyGame.Backend
             }
             catch (HttpRequestException problem)
             {
-                throw new NakamaException($"không gọi được Nakama: {problem.Message}");
+                throw new NakamaException($"cannot reach Nakama: {problem.Message}");
             }
             catch (TaskCanceledException)
             {
-                throw new NakamaException("Nakama không trả lời kịp");
+                throw new NakamaException("Nakama did not answer in time");
             }
 
             using (response)
@@ -199,7 +199,7 @@ namespace MyGame.Backend
                 string body = await response.Content.ReadAsStringAsync(cancellation).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode)
                 {
-                    throw new NakamaException($"Nakama trả về {(int)response.StatusCode}: {Trim(body)}");
+                    throw new NakamaException($"Nakama returned {(int)response.StatusCode}: {Trim(body)}");
                 }
 
                 try
@@ -208,7 +208,7 @@ namespace MyGame.Backend
                 }
                 catch (JsonException problem)
                 {
-                    throw new NakamaException($"Nakama trả về dữ liệu lạ: {problem.Message}");
+                    throw new NakamaException($"Nakama returned unexpected data: {problem.Message}");
                 }
             }
         }
@@ -229,7 +229,7 @@ namespace MyGame.Backend
             string[] parts = token.Split('.');
             if (parts.Length < 2)
             {
-                throw new NakamaException("session token không hợp lệ");
+                throw new NakamaException("invalid session token");
             }
 
             string payload = parts[1].Replace('-', '+').Replace('_', '/');
@@ -247,15 +247,15 @@ namespace MyGame.Backend
             JsonElement root = document.RootElement;
             if (root.TryGetProperty("uid", out JsonElement uid) && uid.ValueKind == JsonValueKind.String)
             {
-                return uid.GetString() ?? throw new NakamaException("session token thiếu uid");
+                return uid.GetString() ?? throw new NakamaException("the session token has no uid");
             }
 
             if (root.TryGetProperty("sub", out JsonElement sub) && sub.ValueKind == JsonValueKind.String)
             {
-                return sub.GetString() ?? throw new NakamaException("session token thiếu sub");
+                return sub.GetString() ?? throw new NakamaException("the session token has no sub");
             }
 
-            throw new NakamaException("session token không có uid");
+            throw new NakamaException("the session token has no uid");
         }
     }
 }

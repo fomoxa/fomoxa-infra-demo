@@ -1,5 +1,5 @@
-# Prometheus: tu tim pod co annotation prometheus.io/scrape=true trong namespace fomoxa (backend :9610, GameServer :9611,
-# Nakama :9100) va agones-system (controller Agones). Luat canh bao nam trong ConfigMap prometheus-rules.
+# Prometheus: finds the pods annotated prometheus.io/scrape=true in namespace fomoxa (backend :9610, GameServer :9611,
+# Nakama :9100) and agones-system (the Agones controller). The alert rules are in the ConfigMap prometheus-rules.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -85,50 +85,50 @@ data:
             for: 1m
             labels: { severity: critical }
             annotations:
-              summary: "Backend không phản hồi"
-              description: "Không scrape được metrics của backend trong 1 phút - người chơi không đăng nhập / vào phòng được."
+              summary: "The backend is not responding"
+              description: "The backend metrics could not be scraped for 1 minute. Players cannot log in or join rooms."
           - alert: NakamaDown
             expr: up{app="nakama"} == 0 or absent(up{app="nakama"})
             for: 1m
             labels: { severity: critical }
             annotations:
-              summary: "Nakama không phản hồi"
-              description: "Ghép trận và lưu tài khoản (nếu dùng Nakama storage) sẽ lỗi."
+              summary: "Nakama is not responding"
+              description: "Matchmaking fails, and so does saving accounts when they are kept in Nakama storage."
           - alert: NoReadyGameServer
             expr: sum(agones_fleets_replicas_count{type="ready"}) < 1
             for: 2m
             labels: { severity: critical }
             annotations:
-              summary: "Hết GameServer Ready"
-              description: "Không còn pod trống cho người chơi mới. Kiểm tra FleetAutoscaler / tài nguyên cụm."
+              summary: "No Ready GameServer left"
+              description: "There is no free pod for new players. Check the FleetAutoscaler and the cluster resources."
           - alert: GameServerNotRegistered
             expr: fomoxa_pod_registered == 0
             for: 2m
             labels: { severity: warning }
             annotations:
-              summary: "Pod {{ $labels.pod }} chưa đăng ký với directory"
-              description: "Pod chạy nhưng không nhận được người chơi (directory không thấy)."
+              summary: "Pod {{ $labels.pod }} is not registered with the directory"
+              description: "The pod runs but gets no players, because the directory does not know it."
           - alert: HighLoginFailures
             expr: sum(rate(fomoxa_logins_total{result="fail"}[5m])) > 1
             for: 5m
             labels: { severity: warning }
             annotations:
-              summary: "Nhiều lần đăng nhập thất bại"
-              description: "Hơn 1 lần thất bại mỗi giây trong 5 phút - có thể đang bị dò mật khẩu."
+              summary: "Many failed logins"
+              description: "More than 1 failure per second for 5 minutes. Someone may be guessing passwords."
           - alert: PodNearlyFull
             expr: fomoxa_pod_players >= 14
             for: 5m
             labels: { severity: info }
             annotations:
-              summary: "Pod {{ $labels.pod }} gần đầy"
-              description: "Hơn 14/16 người chơi trên một pod."
+              summary: "Pod {{ $labels.pod }} is almost full"
+              description: "More than 14 of 16 players on one pod."
           - alert: FleetAtMaxReplicas
             expr: sum(agones_fleets_replicas_count{type="total"}) >= 16
             for: 10m
             labels: { severity: warning }
             annotations:
-              summary: "Fleet đã chạm trần 16 pod"
-              description: "FleetAutoscaler không thể thêm pod; tăng maxReplicas và số phòng nếu cần."
+              summary: "The Fleet reached its limit of 16 pods"
+              description: "The FleetAutoscaler cannot add pods. Raise maxReplicas and the number of rooms if needed."
 ---
 apiVersion: apps/v1
 kind: Deployment

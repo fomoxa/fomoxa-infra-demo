@@ -21,8 +21,8 @@ using MyGame.Network.Models;
 namespace MockCluster
 {
     /// <summary>
-    /// Bot chạy thật qua UDP mã hoá: đăng nhập -> xin ticket -> nối vào pod -> tự leo các bục theo vị trí server gửi về.
-    /// Kiểm chứng đầu-cuối: ticket được pod chấp nhận, pod biết tên người chơi, nhảy/đáp bục, bảng điểm và kỷ lục.
+    /// A bot that really runs over encrypted UDP: log in -> get a ticket -> connect to a pod -> climb the platforms from the positions the server sends.
+    /// End-to-end check: the pod accepts the ticket and knows the player's name, jumping and landing work, and so do the scoreboard and the record.
     /// </summary>
     internal static class BotClient
     {
@@ -101,9 +101,9 @@ namespace MockCluster
         }
 
         private static int traceCounter;
-        private static int highest;
+        private static int lastStep;
 
-        /// <summary>Đi tới bục kế tiếp, nhảy khi sát mép. Dựa vào vị trí server gửi về nên không cần biết điểm xuất phát.</summary>
+        /// <summary>Walks to the next platform and jumps near its edge. It uses the positions sent by the server, so it needs no known starting point.</summary>
         private static void Climb(BotPlayer player, MoveInput input)
         {
             if (player.Replicated is not Vector3 position)
@@ -117,14 +117,13 @@ namespace MockCluster
             float ground = Course.GroundHeight(x, z, feet);
             bool grounded = Math.Abs(feet - ground) < 0.02f;
 
-            // Đang bay thì StepAt = 0: nhớ bậc cao nhất đã đứng để vẫn hướng tới bục kế tiếp.
-            int standing = Course.StepAt(x, z, feet);
-            if (grounded && standing > highest)
+            // StepAt is 0 in the air: keep the last platform stood on, so the bot goes on to the next one and starts again from where it lands after a fall.
+            if (grounded)
             {
-                highest = standing;
+                lastStep = Course.StepAt(x, z, feet);
             }
 
-            int current = highest;
+            int current = lastStep;
             int next = Math.Min(Course.Count, current + 1);
             Course.Platform(next, out float cx, out float cz, out _);
 

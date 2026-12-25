@@ -12,9 +12,9 @@ using System.Threading.Tasks;
 namespace MockCluster
 {
     /// <summary>
-    /// Đầu cuối TLS cho backend giả: nhận kết nối TLS ở cổng riêng (mặc định 9643) rồi chuyển byte thô tới backend ở 9600.
-    /// Giống vai trò của proxy TLS (nginx / stunnel) đặt trước backend thật. Chứng chỉ tự ký được tạo lần đầu và lưu lại
-    /// để vân tay (pin) không đổi giữa các lần chạy.
+    /// TLS endpoint for the mock backend: accepts TLS on its own port (9643 by default) and forwards the raw bytes to the backend on 9600.
+    /// It plays the role of the TLS proxy (nginx / stunnel) in front of the real backend. The self-signed certificate is created once and saved,
+    /// so the fingerprint (pin) stays the same between runs.
     /// </summary>
     internal sealed class TlsTerminator : IDisposable
     {
@@ -41,7 +41,7 @@ namespace MockCluster
 
         public int Port { get; }
 
-        /// <summary>Vân tay SHA-256 (hex) của chứng chỉ - dán vào Tls Pin Sha256 của RoomJoiner hoặc tham số -tlspin:.</summary>
+        /// <summary>SHA-256 fingerprint (hex) of the certificate: paste it into Tls Pin Sha256 of RoomJoiner or pass it as -tlspin:.</summary>
         public string PinSha256 { get; }
 
         public void Dispose()
@@ -94,7 +94,7 @@ namespace MockCluster
                 }
                 catch (Exception)
                 {
-                    // Client rớt kết nối / handshake lỗi: bỏ qua, mỗi kết nối độc lập.
+                    // The client dropped or the handshake failed: ignore it, connections are independent.
                 }
             }
         }

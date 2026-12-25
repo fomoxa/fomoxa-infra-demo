@@ -8,6 +8,12 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 
+if (-not (Test-Path (Join-Path $repoRoot "gateway"))) {
+    Write-Host "gateway/ does not exist, cloning fomoxa/gateway (tag 0.2.1)..."
+    git clone --depth 1 -b 0.2.1 https://github.com/fomoxa/gateway.git (Join-Path $repoRoot "gateway")
+    if ($LASTEXITCODE -ne 0) { throw "git clone gateway failed" }
+}
+
 $cacheFlag = if ($NoCache) { @("--no-cache") } else { @() }
 
 Write-Host "1/4 building fomoxa-server:$Tag"

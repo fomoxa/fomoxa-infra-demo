@@ -3,6 +3,7 @@ param(
     [int]$Port = 7778,
     [string]$Room = "arena:1",
     [string]$Directory = "127.0.0.1:9500",
+    [string]$Backend = "127.0.0.1:9602",
     [ValidateSet("console", "unity")]
     [string]$Server = "console"
 )
@@ -17,6 +18,7 @@ $logs = Join-Path $repoRoot "logs"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $logFile = Join-Path $logs "$Name.log"
 $keyFile = Join-Path $repoRoot "deploy/secrets/directory/pod"
+$backendKeyFile = Join-Path $repoRoot "deploy/secrets/backend-pod"
 
 if ($Server -eq "unity") {
     if (-not (Test-Path $player)) {
@@ -29,13 +31,11 @@ if ($Server -eq "unity") {
     return
 }
 
-if (-not (Test-Path $console)) {
-    Write-Host "console server not built, building..."
-    & dotnet build (Join-Path $repoRoot "MyGame/Server~/MyGame.Server.csproj") | Select-Object -Last 3
-    if (-not (Test-Path $console)) {
-        throw "build console server failed: $console"
-    }
+$output = & dotnet build (Join-Path $repoRoot "MyGame/Server~/MyGame.Server.csproj") --nologo -v quiet
+if ($LASTEXITCODE -ne 0) {
+    $output | Write-Host
+    throw "build failed: MyGame.Server"
 }
 
 Write-Host "pod ${Name} (console): udp $Port, room $Room, directory $Directory, log $logFile"
-& $console "--name=$Name" "--port=$Port" "--room=$Room" "--directory=$Directory" "--key=$keyFile" "--trace"
+& $console "--name=$Name" "--port=$Port" "--room=$Room" "--directory=$Directory" "--key=$keyFile" "--backend=$Backend" "--backend-key=$backendKeyFile" "--trace"

@@ -1,7 +1,7 @@
 listen = "0.0.0.0:9500"
 admin_listen = "0.0.0.0:9501"
 
-# Client thay gateway qua k3d host port -> 127.0.0.1:7777
+# Clients reach the gateway through the k3d host port, 127.0.0.1:7777
 public_address = "127.0.0.1:7777"
 
 grace_seconds = 30

@@ -58,7 +58,7 @@ spec:
         - name: secrets
           secret:
             secretName: fomoxa-directory-keys
-            # Gateway chi can key "gateway"; khong mount root/admin/backend/pod.
+            # The gateway needs only the "gateway" key; root/admin/backend/pod are not mounted.
             items:
               - key: gateway
                 path: gateway

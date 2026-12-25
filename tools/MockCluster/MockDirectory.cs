@@ -34,7 +34,7 @@ namespace MockCluster
         public uint Capacity;
     }
 
-    /// <summary>Directory giả: nhận pod đăng ký, giữ room, cấp ticket (ConnectTokens) cho backend.</summary>
+    /// <summary>Mock directory: registers pods, holds rooms and issues tickets (ConnectTokens) to the backend.</summary>
     internal sealed class MockDirectory : IDirectory
     {
         private static readonly TimeSpan PodTimeout = TimeSpan.FromSeconds(15);
@@ -74,7 +74,7 @@ namespace MockCluster
                 {
                     foreach (string room in pod.Rooms)
                     {
-                        // Pod báo tổng người chơi của cả pod; với claim-one mỗi pod một room nên chính xác.
+                        // A pod reports its total player count; with claim-one there is one room per pod, so the number is exact.
                         rooms.Add(new RoomView { RoomKey = room, Players = pod.Players, Capacity = pod.MaxPlayers });
                     }
                 }
@@ -93,12 +93,12 @@ namespace MockCluster
                 MockPod pod = pods.FirstOrDefault(p => p.Rooms.Contains(roomKey) && !p.Draining);
                 if (pod == null)
                 {
-                    throw new RpcException(Status.FailedPrecondition($"khong co pod nao giu room {roomKey}", new NoPodAvailable { Version = version ?? "" }));
+                    throw new RpcException(Status.FailedPrecondition($"no pod holds room {roomKey}", new NoPodAvailable { Version = version ?? "" }));
                 }
 
                 if (strictVersion && !string.IsNullOrEmpty(version) && version != pod.Version)
                 {
-                    throw new RpcException(Status.FailedPrecondition($"pod chay phien ban {pod.Version}, client {version}", new NoPodAvailable { Version = version }));
+                    throw new RpcException(Status.FailedPrecondition($"the pod runs version {pod.Version}, the client {version}", new NoPodAvailable { Version = version }));
                 }
 
                 var response = new AllocateResponse { Address = pod.Address, Port = pod.Port, WebSocketUrl = "" };
@@ -113,7 +113,7 @@ namespace MockCluster
         }
 
         public AllocateResponse Relocate(CallContext context, RelocateRoom request) =>
-            throw new RpcException(Status.FailedPrecondition("mock directory khong ho tro Relocate", new NoPodAvailable { Version = "" }));
+            throw new RpcException(Status.FailedPrecondition("the mock directory does not support Relocate", new NoPodAvailable { Version = "" }));
 
         public PodRegistered RegisterPod(CallContext context, RegisterPod request)
         {
@@ -162,11 +162,11 @@ namespace MockCluster
         {
             lock (gate)
             {
-                MockPod pod = BySession(context) ?? throw new RpcException(Status.FailedPrecondition("pod chua dang ky"));
+                MockPod pod = BySession(context) ?? throw new RpcException(Status.FailedPrecondition("the pod is not registered"));
                 MockPod owner = pods.FirstOrDefault(p => p.Rooms.Contains(request.RoomKey));
                 if (owner != null && owner != pod)
                 {
-                    throw new RpcException(Status.FailedPrecondition($"room {request.RoomKey} da co pod #{owner.Id} giu"));
+                    throw new RpcException(Status.FailedPrecondition($"room {request.RoomKey} is already held by pod #{owner.Id}"));
                 }
 
                 pod.Rooms.Add(request.RoomKey);
@@ -218,7 +218,7 @@ namespace MockCluster
 
         public void WatchPods(ItemStream<PodChange> stream, PodWatch request)
         {
-            // Không có gateway trong cụm giả: giữ stream mở, không gửi gì.
+            // The mock cluster has no gateway: keep the stream open and send nothing.
         }
 
         private MockPod BySession(CallContext context) => pods.FirstOrDefault(p => p.Session == context.Session.Principal);
@@ -234,7 +234,7 @@ namespace MockCluster
         }
     }
 
-    /// <summary>Directory giả chấp nhận mọi key (chỉ dùng local); role lấy từ request.</summary>
+    /// <summary>The mock directory accepts any key (local use only); the role comes from the request.</summary>
     internal sealed class MockDirectoryAuth : IAuthenticator<DirectoryAuth, FRpcVoid>
     {
         public UnaryMethod<DirectoryAuth, FRpcVoid> Method => DirectoryAuthenticationMethods.Authenticate;

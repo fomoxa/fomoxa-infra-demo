@@ -1,8 +1,8 @@
-# Tu dong them/bot GameServer theo so pod Ready con trong (Agones FleetAutoscaler, policy Buffer).
-#   - luon giu 2 pod Ready (phong trong) de nguoi moi vao khong phai cho
-#   - toi thieu 4 pod, toi da 16 pod (khop 16 phong arena:1..16 trong fleet.yaml)
-# Khi dang chay autoscaler, DUNG sua `replicas` trong fleet.yaml roi apply lai (se tranh voi autoscaler).
-# Ap dung: kubectl apply -f deploy/k8s/fleet-autoscaler.yaml  (hoac AUTOSCALE=1 ./scripts/k8s-up.sh)
+# Adds and removes GameServers by the number of free Ready pods (Agones FleetAutoscaler, Buffer policy).
+#   - always keeps 2 Ready pods (empty rooms) so that new players do not wait
+#   - at least 4 pods, at most 16 (matches the 16 rooms arena:1..16 in fleet.yaml)
+# While the autoscaler runs, do NOT edit `replicas` in fleet.yaml and apply it again: it would fight the autoscaler.
+# Apply: kubectl apply -f deploy/k8s/fleet-autoscaler.yaml  (or AUTOSCALE=1 ./scripts/k8s-up.sh)
 apiVersion: autoscaling.agones.dev/v1
 kind: FleetAutoscaler
 metadata:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Chay "cum gia" cho client Unity: directory gia (:9500) + backend gia (:9600) + cac pod that.
-# Khong can Docker, K8s, Nakama, Agones hay gateway. Chi can .NET 8 SDK.
-# Tham so them se truyen cho MockCluster, vi du: --pods=2 --match-delay=3 --strict-version
+# Runs the mock cluster for the Unity client: a mock directory (:9500), a mock backend (:9600) and real pods.
+# Needs no Docker, Kubernetes, Nakama, Agones or gateway. Only the .NET 8 SDK.
+# Extra arguments go to MockCluster, for example: --pods=2 --match-delay=3 --strict-version
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

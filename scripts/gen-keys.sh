@@ -28,7 +28,7 @@ gen_key "$DIR_SECRETS/gateway" 24
 gen_key "$DIR_SECRETS/pod" 24
 gen_key "$SECRETS_DIR/backend-pod" 24
 
-# Nakama: key rieng thay cho defaultkey/defaulthttpkey, mat khau console va DB
+# Nakama: its own keys in place of defaultkey/defaulthttpkey, plus the console and database passwords
 NAKAMA_SECRETS="$SECRETS_DIR/nakama"
 gen_key "$NAKAMA_SECRETS/server-key" 16
 gen_key "$NAKAMA_SECRETS/http-key" 24

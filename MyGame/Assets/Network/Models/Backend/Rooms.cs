@@ -17,7 +17,7 @@ namespace MyGame.Backend.Models
         [Codec("rpc")]
         public string RoomKey { get; set; } = "";
 
-        /// <summary>Số người đã vào hàng chờ hoặc đã được ghép vào phòng này.</summary>
+        /// <summary>Players waiting in the queue of this room or already matched into it.</summary>
         [Network("u32")]
         [Codec("rpc")]
         public uint Players { get; set; }
@@ -26,7 +26,7 @@ namespace MyGame.Backend.Models
         [Codec("rpc")]
         public uint Capacity { get; set; }
 
-        /// <summary>"open" (trống), "waiting" (có người chờ ghép), "full" (đã ghép đủ cặp).</summary>
+        /// <summary>"open" (empty), "waiting" (someone is waiting to be matched), "full" (the pair is complete).</summary>
         [Network("string")]
         [Codec("rpc")]
         public string State { get; set; } = "";
@@ -41,7 +41,7 @@ namespace MyGame.Backend.Models
         public List<RoomInfo> Rooms { get; set; } = new List<RoomInfo>();
     }
 
-    /// <summary>Pod báo lên backend: số người đang kết nối thật và sức chứa của một room nó giữ.</summary>
+    /// <summary>A pod reports to the backend: the players connected to one of its rooms, and the room's capacity.</summary>
     [Network]
     [Codec("rpc")]
     public class RoomReport
@@ -59,7 +59,7 @@ namespace MyGame.Backend.Models
         public uint Capacity { get; set; }
     }
 
-    /// <summary>Client báo "tôi đang online" (kèm phòng đang ở, rỗng nếu đang ở sảnh) và xin danh sách người online.</summary>
+    /// <summary>The client says "I am online" (with its current room, empty in the lobby) and asks for the list of online players.</summary>
     [Network]
     [Codec("rpc")]
     public class PresenceRequest
@@ -77,7 +77,7 @@ namespace MyGame.Backend.Models
         [Codec("rpc")]
         public string Name { get; set; } = "";
 
-        /// <summary>Phòng đang chơi; rỗng = đang ở sảnh.</summary>
+        /// <summary>Room being played; empty = in the lobby.</summary>
         [Network("string")]
         [Codec("rpc")]
         public string Room { get; set; } = "";

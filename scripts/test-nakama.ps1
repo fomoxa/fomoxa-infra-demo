@@ -9,12 +9,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Key Nakama: mac dinh doc tu secret cua cum K8s (neu co), khong thi dung key mac dinh cua docker compose.
+# Nakama keys: read from the secret of the Kubernetes cluster when there is one, otherwise the defaults of docker compose.
 function Get-NakamaKey {
     param([string]$Name, [string]$Fallback)
     if ($env:NAKAMA_USE_DEFAULT_KEYS -eq "1") { return $Fallback }
     try {
-        $encoded = kubectl get secret fomoxa-nakama -n fomoxa -o "jsonpath={.data.$Name}" 2>$null
+        $encoded = kubectl --request-timeout=5s get secret fomoxa-nakama -n fomoxa -o "jsonpath={.data.$Name}" 2>$null
         if ($encoded) { return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded)) }
     }
     catch { }
@@ -43,7 +43,7 @@ function Auth-Device {
 function Invoke-Rpc {
     param([string]$Name, [string]$Auth, [string]$Body)
 
-    # PowerShell 5.1 lam hong dau ngoac kep khi truyen -d truc tiep, nen ghi body ra file.
+    # PowerShell 5.1 breaks double quotes passed with -d, so the body goes through a file.
     $file = [IO.Path]::GetTempFileName()
     [IO.File]::WriteAllText($file, $Body)
 

@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace MyGame.Network
 {
     /// <summary>
-    /// HUD trong scene trận đấu (Assets/UI/MatchHud.uxml): tên phòng, trạng thái kết nối, nút thoát về sảnh,
-    /// và vài nút dev (Host / pod) khi mở scene Game trực tiếp mà không đi qua sảnh.
+    /// HUD of the match scene (Assets/UI/MatchHud.uxml): room name, connection state, a button back to the lobby,
+    /// and a few dev buttons (Host / pod) for opening the Game scene directly without the lobby.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class MatchHudScreen : MonoBehaviour
@@ -30,7 +30,7 @@ namespace MyGame.Network
         private Label hint;
         private string lastSignature = "";
 
-        // Đang chơi thì ẩn HUD để phím Space (nhảy) không bấm nhầm nút. Esc / Tab mở menu + bảng điểm.
+        // The HUD is hidden while playing so that Space (jump) never presses a button. Esc / Tab opens the menu and the scoreboard.
         private bool menuOpen;
         private bool wasRunning;
         private float hintUntil;
@@ -44,7 +44,7 @@ namespace MyGame.Network
             hint = root.Q<Label>("hud-hint");
             hint.pickingMode = PickingMode.Ignore;
 
-            // Nút không nhận focus bàn phím: Space / Enter không kích hoạt nút nào (chuột vẫn bấm bình thường).
+            // Buttons take no keyboard focus: Space / Enter never activates one (the mouse still works).
             root.Query<Button>().ForEach(button => button.focusable = false);
             matchPanel = root.Q<VisualElement>("match-panel");
             devPanel = root.Q<VisualElement>("dev-panel");
@@ -63,7 +63,7 @@ namespace MyGame.Network
             root.Q<Button>("pod-button").clicked += () => launcher.BeginPod();
             lobbyButton.clicked += () =>
             {
-                // Scene Game mở trực tiếp: nếu đã từng đăng nhập thì về sảnh, không thì tải scene sảnh để đăng nhập.
+                // The Game scene was opened directly: return to the lobby if already logged in, otherwise load the lobby scene to log in.
                 UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(MatchSession.LobbyScene);
             };
             lastSignature = "";
@@ -92,7 +92,7 @@ namespace MyGame.Network
                 menuOpen = !menuOpen;
             }
 
-            // Đang chơi: ẩn cả HUD trừ khi mở menu. Chưa chơi (đang kết nối / dev): hiện để thấy trạng thái và lỗi.
+            // Playing: hide the HUD unless the menu is open. Not playing yet (connecting / dev): show it, so state and errors are visible.
             bool visible = !running || menuOpen;
             if (visible != lastVisible)
             {
@@ -100,7 +100,7 @@ namespace MyGame.Network
                 card.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!visible)
                 {
-                    // Bỏ focus còn sót để chắc chắn không phím nào kích hoạt phần tử ẩn.
+                    // Drop any leftover focus so that no key can activate a hidden element.
                     GetComponent<UIDocument>().rootVisualElement.panel?.focusController?.focusedElement?.Blur();
                 }
             }
@@ -125,9 +125,9 @@ namespace MyGame.Network
             Show(matchPanel, running);
             Show(devPanel, !running && !MatchSession.FromLobby);
 
-            matchTitle.text = string.IsNullOrEmpty(MatchSession.Room) ? "Đang trong game" : $"Phòng {MatchSession.Room}";
+            matchTitle.text = string.IsNullOrEmpty(MatchSession.Room) ? "In a match" : $"Room {MatchSession.Room}";
             matchState.text = launcher.PodRunning ? launcher.PodSummary + "\n" + launcher.ConnectionSummary : (running ? launcher.ConnectionSummary : "");
-            leaveButton.text = MatchSession.FromLobby ? "Thoát phòng (về sảnh)" : "Dừng";
+            leaveButton.text = MatchSession.FromLobby ? "Leave room (back to the lobby)" : "Stop";
 
             status.text = notice;
             status.EnableInClassList("error", error);
@@ -167,11 +167,11 @@ namespace MyGame.Network
                 name.AddToClassList("score-name");
                 row.Add(name);
 
-                var steps = new Label($"{entry.Steps} bậc");
+                var steps = new Label($"step {entry.Steps}");
                 steps.AddToClassList("score-steps");
                 row.Add(steps);
 
-                var best = new Label($"kỷ lục {entry.Best}");
+                var best = new Label($"record {entry.Best}");
                 best.AddToClassList("score-best");
                 row.Add(best);
                 scoreList.Add(row);
@@ -180,7 +180,7 @@ namespace MyGame.Network
             Show(scoreEmpty, joiner.Board.Count == 0);
         }
 
-        /// <summary>Bạn đang online mà chưa ở phòng này: nút Mời.</summary>
+        /// <summary>Friends who are online but not in this room get an Invite button.</summary>
         private void RebuildInvites(RoomJoiner joiner)
         {
             inviteFriends.Clear();
@@ -200,7 +200,7 @@ namespace MyGame.Network
                     var name = new Label(friend.Name);
                     name.AddToClassList("friend-name");
                     row.Add(name);
-                    var invite = new Button(() => _ = joiner.Invite(who)) { text = "Mời" };
+                    var invite = new Button(() => _ = joiner.Invite(who)) { text = "Invite" };
                     invite.AddToClassList("button");
                     invite.AddToClassList("small");
                     row.Add(invite);

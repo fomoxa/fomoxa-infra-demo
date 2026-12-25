@@ -1,4 +1,4 @@
-/* Giao diện sảnh (UI Toolkit). Chỉnh màu ở đây, không cần sửa code. */
+/* Lobby UI (UI Toolkit). Change colors here; no code change is needed. */
 .root {
     flex-grow: 1;
     align-items: flex-start;
@@ -57,7 +57,7 @@
     color: rgb(225, 232, 250);
 }
 
-/* --- ô nhập --- */
+/* --- input fields --- */
 .field {
     margin: 3px 0;
 }
@@ -83,7 +83,7 @@
     border-color: rgb(110, 150, 255);
 }
 
-/* --- nút --- */
+/* --- buttons --- */
 .button {
     height: 34px;
     margin: 4px 0;
@@ -129,7 +129,7 @@
     font-size: 12px;
 }
 
-/* --- danh sách phòng --- */
+/* --- room list --- */
 .room-list {
     max-height: 260px;
     margin-top: 4px;
@@ -188,7 +188,7 @@
     background-color: rgb(226, 112, 112);
 }
 
-/* --- trạng thái --- */
+/* --- status --- */
 .status {
     font-size: 12px;
     white-space: normal;
@@ -206,7 +206,7 @@
     color: rgb(150, 160, 185);
 }
 
-/* --- người đang online --- */
+/* --- online players --- */
 .online {
     margin-top: 6px;
 }
@@ -244,7 +244,7 @@
     color: rgb(150, 160, 185);
 }
 
-/* --- thẻ tab --- */
+/* --- tabs --- */
 .tabs {
     margin-bottom: 8px;
 }
@@ -292,7 +292,7 @@
     color: rgb(255, 214, 120);
 }
 
-/* --- bạn bè --- */
+/* --- friends --- */
 .friend-list {
     max-height: 150px;
 }

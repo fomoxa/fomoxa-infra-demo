@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Kiem thu backend THAT + Nakama THAT (docker compose) bang cac pod that va "client" tu dong:
-# dang ky / khoi phuc / doi mat khau (luu trong Nakama storage), ghep cap qua Nakama, ban be, loi moi, bang diem, ky luc.
-# Directory + pod do MockCluster dung (chi de cap ticket); backend va Nakama la that.
+# Checks the REAL backend and a REAL Nakama (docker compose) with real pods and an automatic client:
+# register / recover / change password (stored in Nakama storage), pairing through Nakama, friends, invites, scoreboard, records.
+# MockCluster provides the directory and the pods (only to issue tickets); the backend and Nakama are real.
 #
-#   ./scripts/test-real-backend.sh          # tu bat docker compose neu Nakama chua chay
+#   ./scripts/test-real-backend.sh          # starts docker compose itself when Nakama is not running
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,7 +33,7 @@ dotnet publish MyGame/Server~/MyGame.Server.csproj -c Release -o "$WORK/server" 
 dotnet publish tools/MockCluster/MockCluster.csproj -c Release -o "$WORK/mock" -v q -nologo
 
 head -c 32 /dev/urandom > "$WORK/directory.key"
-head -c 32 /dev/zero > "$WORK/pod.key"   # selftest dang nhap cong pod bang key 32 byte 0
+head -c 32 /dev/zero > "$WORK/pod.key"   # the selftest logs in to the pod port with a key of 32 zero bytes
 
 echo "=== Running the real backend (Nakama http://127.0.0.1:7350) ==="
 Fomoxa__Directory__Address=127.0.0.1:9500 \

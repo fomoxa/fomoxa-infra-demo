@@ -18,8 +18,8 @@ namespace MyGame.Backend.Accounts
     }
 
     /// <summary>
-    /// Kho key-value tối thiểu cho tài khoản / hồ sơ / bạn bè. Ghi có điều kiện theo version (optimistic concurrency):
-    /// version null = ghi đè; "*" = chỉ ghi nếu chưa tồn tại; còn lại = chỉ ghi nếu version khớp.
+    /// Minimal key-value store for accounts, profiles and friends. Writes are conditional on the version (optimistic concurrency):
+    /// version null = overwrite; "*" = write only if the key does not exist; anything else = write only if the version matches.
     /// </summary>
     public interface IKeyValueStore
     {
@@ -95,7 +95,7 @@ namespace MyGame.Backend.Accounts
         private static string Id(string collection, string key) => collection + "\u001f" + key;
     }
 
-    /// <summary>MemoryKv ghi ra một file JSON sau mỗi lần thay đổi, để dữ liệu còn sau khi khởi động lại (dùng cho cụm giả).</summary>
+    /// <summary>MemoryKv that writes a JSON file after every change, so the data survives a restart (used by the mock cluster).</summary>
     public sealed class FileKv : MemoryKv
     {
         private readonly string path;
@@ -127,7 +127,7 @@ namespace MyGame.Backend.Accounts
         }
     }
 
-    /// <summary>Lưu trong Nakama (bảng storage) qua hai RPC Lua kv_get / kv_put, gọi bằng http_key của backend.</summary>
+    /// <summary>Stores data in Nakama (the storage table) through the Lua RPCs kv_get / kv_put, called with the backend's http_key.</summary>
     public sealed class NakamaKv : IKeyValueStore, IDisposable
     {
         private readonly HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
@@ -173,7 +173,7 @@ namespace MyGame.Backend.Accounts
             string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                throw new InvalidOperationException($"Nakama {rpc} trả về {(int)response.StatusCode}: {(body.Length > 200 ? body.Substring(0, 200) : body)}");
+                throw new InvalidOperationException($"Nakama {rpc} returned {(int)response.StatusCode}: {(body.Length > 200 ? body.Substring(0, 200) : body)}");
             }
 
             return JsonDocument.Parse(body);

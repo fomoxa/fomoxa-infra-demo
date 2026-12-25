@@ -4,74 +4,74 @@
         <ui:VisualElement name="card" class="card">
             <ui:Label text="MyGame" class="title" />
 
-            <!-- 1. Đăng nhập / đăng ký / quên mật khẩu -->
+            <!-- 1. Log in / register / forgot password -->
             <ui:VisualElement name="auth-panel" class="panel">
                 <ui:VisualElement class="row tabs">
-                    <ui:Button name="tab-login" text="Đăng nhập" class="tab" />
-                    <ui:Button name="tab-register" text="Đăng ký" class="tab" />
-                    <ui:Button name="tab-recover" text="Quên mật khẩu" class="tab" />
+                    <ui:Button name="tab-login" text="Log in" class="tab" />
+                    <ui:Button name="tab-register" text="Register" class="tab" />
+                    <ui:Button name="tab-recover" text="Forgot password" class="tab" />
                 </ui:VisualElement>
-                <ui:TextField name="name-field" label="Tên" max-length="24" class="field" />
-                <ui:TextField name="recovery-field" label="Mã khôi phục" max-length="24" class="field" />
-                <ui:TextField name="password-field" label="Mật khẩu" password="true" max-length="64" class="field" />
+                <ui:TextField name="name-field" label="Name" max-length="24" class="field" />
+                <ui:TextField name="recovery-field" label="Recovery code" max-length="24" class="field" />
+                <ui:TextField name="password-field" label="Password" password="true" max-length="64" class="field" />
                 <ui:Label name="auth-hint" text="" class="hint" />
-                <ui:Button name="auth-button" text="Đăng nhập" class="button primary" />
+                <ui:Button name="auth-button" text="Log in" class="button primary" />
             </ui:VisualElement>
 
-            <!-- 2. Mã khôi phục vừa được cấp -->
+            <!-- 2. The recovery code that was just issued -->
             <ui:VisualElement name="recovery-panel" class="panel">
-                <ui:Label text="Hãy lưu mã khôi phục" class="subtitle" />
+                <ui:Label text="Save your recovery code" class="subtitle" />
                 <ui:TextField name="recovery-code" is-readonly="true" class="field code" />
-                <ui:Label text="Mã này giúp đặt lại mật khẩu nếu bạn quên. Nó chỉ hiện một lần - hãy chép lại ở nơi an toàn." class="hint" />
-                <ui:Button name="recovery-ok" text="Tôi đã lưu mã" class="button primary" />
+                <ui:Label text="This code resets your password if you forget it. It is shown only once, so copy it somewhere safe." class="hint" />
+                <ui:Button name="recovery-ok" text="I saved the code" class="button primary" />
             </ui:VisualElement>
 
-            <!-- 3. Sảnh -->
+            <!-- 3. Lobby -->
             <ui:VisualElement name="lobby-panel" class="panel">
                 <ui:VisualElement class="row header">
-                    <ui:Label name="welcome" text="Xin chào" class="welcome" />
-                    <ui:Button name="refresh-button" text="Làm mới" class="button small" />
-                    <ui:Button name="logout-button" text="Đăng xuất" class="button small" />
+                    <ui:Label name="welcome" text="Hello" class="welcome" />
+                    <ui:Button name="refresh-button" text="Refresh" class="button small" />
+                    <ui:Button name="logout-button" text="Log out" class="button small" />
                 </ui:VisualElement>
                 <ui:Label name="profile-label" text="" class="hint profile" />
 
                 <ui:VisualElement class="row tabs">
-                    <ui:Button name="tab-rooms" text="Phòng" class="tab" />
-                    <ui:Button name="tab-friends" text="Bạn bè" class="tab" />
-                    <ui:Button name="tab-account" text="Tài khoản" class="tab" />
+                    <ui:Button name="tab-rooms" text="Rooms" class="tab" />
+                    <ui:Button name="tab-friends" text="Friends" class="tab" />
+                    <ui:Button name="tab-account" text="Account" class="tab" />
                 </ui:VisualElement>
 
                 <ui:VisualElement name="rooms-tab">
-                    <ui:Label text="Chọn phòng và nhảy lên các bục cao nhất có thể" class="hint" />
+                    <ui:Label text="Pick a room and climb as many platforms as you can" class="hint" />
                     <ui:ScrollView name="room-list" class="room-list" />
-                    <ui:Label name="empty-rooms" text="Chưa có dữ liệu phòng - bấm Làm mới" class="hint" />
+                    <ui:Label name="empty-rooms" text="No room data yet. Press Refresh" class="hint" />
                 </ui:VisualElement>
 
                 <ui:VisualElement name="friends-tab">
-                    <ui:Label name="invites-title" text="Lời mời vào phòng" class="subtitle small" />
+                    <ui:Label name="invites-title" text="Room invites" class="subtitle small" />
                     <ui:VisualElement name="invite-list" />
-                    <ui:Label name="incoming-title" text="Lời mời kết bạn" class="subtitle small" />
+                    <ui:Label name="incoming-title" text="Friend requests" class="subtitle small" />
                     <ui:VisualElement name="incoming-list" />
-                    <ui:Label text="Bạn bè" class="subtitle small" />
+                    <ui:Label text="Friends" class="subtitle small" />
                     <ui:ScrollView name="friend-list" class="friend-list" />
-                    <ui:Label name="empty-friends" text="Chưa có bạn bè - thêm bên dưới" class="hint" />
+                    <ui:Label name="empty-friends" text="No friends yet. Add one below" class="hint" />
                     <ui:VisualElement class="row">
                         <ui:TextField name="friend-field" label="" max-length="24" class="field grow" />
-                        <ui:Button name="add-friend-button" text="Kết bạn" class="button small" />
+                        <ui:Button name="add-friend-button" text="Add friend" class="button small" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
                 <ui:VisualElement name="account-tab">
-                    <ui:Label text="Đổi mật khẩu" class="subtitle small" />
-                    <ui:TextField name="old-password-field" label="Hiện tại" password="true" max-length="64" class="field" />
-                    <ui:TextField name="new-password-field" label="Mới" password="true" max-length="64" class="field" />
-                    <ui:Button name="change-password-button" text="Đổi mật khẩu" class="button" />
+                    <ui:Label text="Change password" class="subtitle small" />
+                    <ui:TextField name="old-password-field" label="Current" password="true" max-length="64" class="field" />
+                    <ui:TextField name="new-password-field" label="New" password="true" max-length="64" class="field" />
+                    <ui:Button name="change-password-button" text="Change password" class="button" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Người đang online (hiện khi đã đăng nhập) -->
+            <!-- Online players (shown after login) -->
             <ui:VisualElement name="online-panel" class="panel online">
-                <ui:Label name="online-title" text="Đang online" class="subtitle" />
+                <ui:Label name="online-title" text="Online" class="subtitle" />
                 <ui:ScrollView name="online-list" class="online-list" />
             </ui:VisualElement>
 
