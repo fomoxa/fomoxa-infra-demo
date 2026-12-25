@@ -128,12 +128,18 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f3fe4e39ba2ab634a8be33469ba1e1ac, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Fomoxa.Unity::Fomoxa.Unity.NetworkObject
+  m_EditorClassIdentifier: Fomoxa.Unity::Fomoxa.Networking.NetworkObject
   prefabId: 2531025805
   explicitPrefabId: 0
   sceneObjectId: 0
   despawnWithOwner: 1
   visibility: 0
+  observerRules: []
+  pooled: 0
+  warmupCount: 0
+  lagCompensated: 0
+  allowPredictedSpawn: 0
+  allowTakeOwnership: 0
 --- !u!114 &4039889664437813982
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -145,7 +151,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe68e81c232a31f44b9c67d9c2173560, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Fomoxa.Unity::Fomoxa.Unity.NetworkTransform
+  m_EditorClassIdentifier: Fomoxa.Unity::Fomoxa.Networking.NetworkTransform
   syncPosition: 1
   syncRotation: 1
   syncScale: 0
@@ -155,6 +161,10 @@ MonoBehaviour:
   interpolationTicks: 2
   visual: {fileID: 0}
   smoothingTime: 0.1
+  drawCorrections: 0
+  correctionSeconds: 2
+  ownerAuthority: 0
+  ownerInterpolationTicks: 1
 --- !u!114 &8900725400883251417
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -167,5 +177,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdaf2e21f14ef9d44b2c99d4bc69d237, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MyGame.Network.Player
-  speed: 6
-  bounds: 23

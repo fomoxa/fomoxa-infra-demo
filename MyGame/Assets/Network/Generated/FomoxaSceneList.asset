@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: FomoxaSceneList
   m_EditorClassIdentifier: Fomoxa.Unity::Fomoxa.Unity.NetworkSceneList
   scenes:
+  - SceneId: 811033705
+    Path: Assets/Scenes/Lobby.unity
+    File: {fileID: -9087874340412080661, guid: 12b89a722397ba4499807e316b611be9, type: 3}
   - SceneId: 1930381009
     Path: Assets/Scenes/Game.unity
     File: {fileID: -9087874340412080661, guid: 02fb1f1ad00477740be0f7ba102cfa76, type: 3}
